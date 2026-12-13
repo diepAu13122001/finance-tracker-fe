@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -17,17 +17,19 @@ import { PlanGate } from '@/components/shared/PlanGate'
 import { WalletSelector } from '../wallets/WalletSelector'
 import { AIParseInput } from './AIParseInput'
 import type { AIParseResult } from '@/services/aiService'
+import { translate, useT, type Translate } from '@/i18n'
 
-const transactionSchema = z.object({
+// Schema tạo theo ngôn ngữ hiện tại để câu báo lỗi đổi theo
+const makeTransactionSchema = (t: Translate) => z.object({
     type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER']),
     amount: z.string()
-        .min(1, 'Số tiền không được để trống')
-        .refine(val => parseSmartVNDInput(val) > 0, 'Số tiền phải lớn hơn 0'),
+        .min(1, t('txForm.amountRequired'))
+        .refine(val => parseSmartVNDInput(val) > 0, t('txForm.amountPositive')),
     note: z.string().optional(),
-    transactionDate: z.string().min(1, 'Ngày không được để trống'),
+    transactionDate: z.string().min(1, t('txForm.dateRequired')),
 })
 
-type TransactionFormData = z.infer<typeof transactionSchema>
+type TransactionFormData = z.infer<ReturnType<typeof makeTransactionSchema>>
 
 interface AddTransactionModalProps {
     isOpen: boolean
@@ -45,6 +47,8 @@ interface AddTransactionModalProps {
     defaultType?: TransactionType
     defaultCategoryId?: string | null
     defaultWalletId?: string | null
+    /** Điền sẵn từ kết quả AI (nhập nhanh ở trang chủ); người dùng vẫn kiểm tra rồi mới lưu */
+    prefill?: { type: TransactionType; amount: number; note?: string } | null
 }
 
 export const AddTransactionModal = ({
@@ -55,9 +59,12 @@ export const AddTransactionModal = ({
     defaultType = 'EXPENSE',
     defaultCategoryId = null,
     defaultWalletId = null,
+    prefill = null,
 }: AddTransactionModalProps) => {
 
-    const { plan, isFree } = usePlan()
+    const { isFree } = usePlan()
+    const t = useT()
+    const transactionSchema = useMemo(() => makeTransactionSchema(t), [t])
 
     const [serverError, setServerError] = useState<string | null>(null)
     const [categoryId, setCategoryId] = useState<string | null>(null)
@@ -94,11 +101,12 @@ export const AddTransactionModal = ({
     useEffect(() => {
         if (!isOpen) return
 
-        const initialType = editData?.type ?? defaultType
+        const source = editData ?? prefill
+        const initialType = source?.type ?? defaultType
         reset({
             type: initialType,
-            amount: editData?.amount ? editData.amount.toLocaleString('vi-VN') : '',
-            note: editData?.note ?? '',
+            amount: source?.amount ? source.amount.toLocaleString('vi-VN') : '',
+            note: source?.note ?? '',
             transactionDate: editData?.transactionDate ?? new Date().toISOString().split('T')[0],
         })
         setValue('type', initialType)
@@ -106,7 +114,7 @@ export const AddTransactionModal = ({
         setWalletId(editData?.walletId ?? defaultWalletId ?? null)
         setTargetWalletId(null)
         setServerError(null)
-    }, [isOpen, editData, defaultType, defaultCategoryId, defaultWalletId, reset, setValue])
+    }, [isOpen, editData, prefill, defaultType, defaultCategoryId, defaultWalletId, reset, setValue])
 
     // Reset category khi đổi type (chỉ create mode)
     useEffect(() => {
@@ -119,15 +127,15 @@ export const AddTransactionModal = ({
         // Validate TRANSFER cần cả 2 ví
         if (data.type === 'TRANSFER') {
             if (!walletId) {
-                setServerError('Vui lòng chọn ví nguồn')
+                setServerError(t('txForm.chooseSource'))
                 return
             }
             if (!targetWalletId) {
-                setServerError('Vui lòng chọn ví đích')
+                setServerError(t('txForm.chooseTarget'))
                 return
             }
             if (walletId === targetWalletId) {
-                setServerError('Ví nguồn và ví đích không thể giống nhau')
+                setServerError(t('txForm.sameWallet'))
                 return
             }
         }
@@ -156,10 +164,10 @@ export const AddTransactionModal = ({
             onClose()
         } catch (error: unknown) {
             const code = getErrorCode(error)
-            const message = getErrorMessage(error, 'Có lỗi xảy ra, vui lòng thử lại')
+            const message = getErrorMessage(error, translate('toast.error'))
 
             if (code === 'PLAN_UPGRADE_REQUIRED') {
-                setServerError('Bạn đã đạt giới hạn 50 giao dịch/tháng.')
+                setServerError(t('txForm.limitReached'))
             } else {
                 setServerError(message)
             }
@@ -193,9 +201,9 @@ export const AddTransactionModal = ({
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
                     <h2 className={DS.heading2}>
-                        {isEditMode ? 'Sửa giao dịch' : 'Thêm giao dịch'}
+                        {isEditMode ? t('txForm.titleEdit') : t('txForm.titleAdd')}
                     </h2>
-                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted">
+                    <button type="button" onClick={onClose} aria-label={t('txForm.close')} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted">
                         <X size={20} />
                     </button>
                 </div>
@@ -203,8 +211,8 @@ export const AddTransactionModal = ({
                 {isFree && (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mb-4">
                         <p className="text-xs text-amber-700">
-                            ⚠ Gói <strong>Miễn phí</strong> giới hạn 50 giao dịch/tháng.{' '}
-                            <a href="/pricing" className="underline font-medium">Nâng cấp Plus</a>
+                            {t('txForm.freeLimit')}{' '}
+                            <a href="/pricing" className="underline font-medium">{t('common.upgradePlus')}</a>
                         </p>
                     </div>
                 )}
@@ -234,9 +242,9 @@ export const AddTransactionModal = ({
                                     }
                                 `}
                             >
-                                {type === 'INCOME' ? '↑ Thu nhập'
-                                    : type === 'TRANSFER' ? '⇄ Chuyển'
-                                        : '↓ Chi tiêu'}
+                                {type === 'INCOME' ? t('txForm.income')
+                                    : type === 'TRANSFER' ? t('txForm.transfer')
+                                        : t('txForm.expense')}
                             </button>
                         ))}
                     </div>
@@ -247,7 +255,7 @@ export const AddTransactionModal = ({
                     {/* Amount */}
                     <div>
                         <Input
-                            label="Số tiền (VND)"
+                            label={t('txForm.amount')}
                             type="text"
                             placeholder="45.000"
                             error={errors.amount?.message}
@@ -266,8 +274,8 @@ export const AddTransactionModal = ({
 
                     {/* Note */}
                     <Input
-                        label="Ghi chú"
-                        placeholder={isTransfer ? 'Chuyển tiền trả nợ...' : 'Cà phê Highlands...'}
+                        label={t('txForm.note')}
+                        placeholder={isTransfer ? t('txForm.notePhTransfer') : t('txForm.notePh')}
                         error={errors.note?.message}
                         {...register('note')}
                     />
@@ -291,16 +299,16 @@ export const AddTransactionModal = ({
                                 value={walletId}
                                 onChange={setWalletId}
                                 required={true}
-                                label="Ví nguồn (chuyển đi)"
-                                error={!walletId && isSubmitting ? 'Chọn ví nguồn' : undefined}
+                                label={t('txForm.sourceWallet')}
+                                error={!walletId && isSubmitting ? t('txForm.chooseSource') : undefined}
                             />
                             <WalletSelector
                                 value={targetWalletId}
                                 onChange={setTargetWalletId}
                                 required={true}
-                                label="Ví đích (nhận về)"
+                                label={t('txForm.targetWallet')}
                                 excludeWalletId={walletId || undefined}
-                                error={!targetWalletId && isSubmitting ? 'Chọn ví đích' : undefined}
+                                error={!targetWalletId && isSubmitting ? t('txForm.chooseTarget') : undefined}
                             />
                         </div>
                     ) : (
@@ -314,7 +322,7 @@ export const AddTransactionModal = ({
 
                     {/* Date */}
                     <Input
-                        label="Ngày"
+                        label={t('txForm.date')}
                         type="date"
                         error={errors.transactionDate?.message}
                         {...register('transactionDate')}
@@ -323,7 +331,7 @@ export const AddTransactionModal = ({
                     {/* Buttons */}
                     <div className="flex gap-3 mt-2">
                         <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
-                            Hủy
+                            {t('txForm.cancel')}
                         </Button>
                         <Button
                             type="submit"
@@ -335,10 +343,10 @@ export const AddTransactionModal = ({
                             loading={isSubmitting || createMutation.isPending || updateMutation.isPending}
                             className={`flex-1 ${selectedType === 'TRANSFER' ? '!bg-amber-400 !text-white hover:!bg-amber-500' : ''}`}
                         >
-                            {isEditMode ? 'Cập nhật'
-                                : selectedType === 'INCOME' ? 'Thêm thu nhập'
-                                    : selectedType === 'TRANSFER' ? 'Xác nhận chuyển'
-                                        : 'Thêm chi tiêu'}
+                            {isEditMode ? t('txForm.submitUpdate')
+                                : selectedType === 'INCOME' ? t('txForm.submitIncome')
+                                    : selectedType === 'TRANSFER' ? t('txForm.submitTransfer')
+                                        : t('txForm.submitExpense')}
                         </Button>
                     </div>
 

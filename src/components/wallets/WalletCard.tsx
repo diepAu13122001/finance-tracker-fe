@@ -7,6 +7,7 @@ import { WALLET_TYPE_CONFIG } from '@/types/wallet'
 import type { WalletResponse } from '@/types/wallet'
 import { formatVND } from '@/utils/format'
 import { usePlan } from '@/hooks/usePlan'
+import { useT } from '@/i18n'
 
 const toPascalCase = (s: string) =>
     s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')
@@ -24,6 +25,7 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
     const reopenMutation = useReopenWallet()
     const { isFree } = usePlan()
     const { data: walletCount } = useWalletCount()
+    const t = useT()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const IconComponent = (Icons as any)[toPascalCase(wallet.icon)] || Icons.Wallet
@@ -54,8 +56,8 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
     const handleClose = (e: React.MouseEvent) => {
         e.stopPropagation()
         const msg = isInstallmentCompleted
-            ? `Đóng ví trả góp "${wallet.name}"?\n\nVí trả góp đã hoàn thành sẽ được đóng lại và giải phóng 1 slot ví.`
-            : `Đóng "${wallet.name}"?\n\nVí đã đóng vẫn giữ lịch sử giao dịch. Slot ví sẽ được giải phóng (có thể tạo ví mới).`
+            ? t('walletCard.confirmClosePaid', { name: wallet.name })
+            : t('walletCard.confirmClose', { name: wallet.name })
         if (window.confirm(msg)) {
             cancelMutation.mutate(wallet.id)
         }
@@ -64,7 +66,7 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
     const handleReopen = (e: React.MouseEvent) => {
         e.stopPropagation()
         if (!canReopen) {
-            window.alert('Đã đạt giới hạn 5 ví đang hoạt động. Đóng 1 ví khác trước hoặc nâng cấp Plus.')
+            window.alert(t('walletCard.reopenBlocked'))
             return
         }
         reopenMutation.mutate(wallet.id)
@@ -105,22 +107,22 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                             className={`text-xs px-2 py-0.5 rounded-full font-semibold ${config.bgClass}`}
                             style={{ color: config.color }}
                         >
-                            {config.label}
-                            {isInstallment && ' · Trả góp'}
+                            {t(`walletTypes.${wallet.type}`)}
+                            {isInstallment && t('walletCard.installment')}
                         </span>
                         {isCancelled && (
                             <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-surface-muted text-text-muted">
-                                Đã đóng
+                                {t('walletCard.closed')}
                             </span>
                         )}
                         {isInstallmentCompleted && !isCancelled && (
                             <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-success-100 text-success-700">
-                                ✓ Đã trả hết
+                                {t('walletCard.paidOff')}
                             </span>
                         )}
                         {isDebtDanger && !isInstallment && (
                             <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-danger-100 text-danger-700 flex items-center gap-1">
-                                <AlertTriangle size={10} /> Vượt hạn mức!
+                                <AlertTriangle size={10} /> {t('walletCard.overLimit')}
                             </span>
                         )}
                     </div>
@@ -133,7 +135,8 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                         <button
                             onClick={handleReopen}
                             disabled={reopenMutation.isPending}
-                            title={canReopen ? 'Mở lại ví' : 'Đã đạt giới hạn ví'}
+                            title={canReopen ? t('walletCard.reopen') : t('walletCard.limitReached')}
+                            aria-label={t('walletCard.reopen')}
                             className={`p-1.5 rounded-md transition-colors ${canReopen
                                     ? 'text-text-muted hover:bg-success-50 hover:text-success-600'
                                     : 'text-text-muted opacity-40 cursor-not-allowed'
@@ -148,7 +151,8 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                                 <button
                                     onClick={(e) => { e.stopPropagation(); onEdit() }}
                                     className="p-1.5 rounded-md text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors"
-                                    title="Sửa"
+                                    title={t('walletCard.edit')}
+                                    aria-label={t('walletCard.edit')}
                                 >
                                     <Pencil size={13} />
                                 </button>
@@ -157,7 +161,8 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                                 onClick={handleClose}
                                 disabled={cancelMutation.isPending}
                                 className="p-1.5 rounded-md text-text-muted hover:bg-amber-50 hover:text-amber-600 transition-colors"
-                                title={isInstallmentCompleted ? 'Đóng ví (đã trả hết)' : 'Đóng ví'}
+                                title={isInstallmentCompleted ? t('walletCard.closePaid') : t('walletCard.close')}
+                                aria-label={t('walletCard.close')}
                             >
                                 <Ban size={13} />
                             </button>
@@ -175,7 +180,8 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                             deleteMutation.mutate(wallet.id)
                         }}
                         disabled={deleteMutation.isPending}
-                        title={confirmDelete ? 'Xác nhận xóa vĩnh viễn' : 'Xóa ví'}
+                        title={confirmDelete ? t('walletCard.deleteConfirm') : t('walletCard.delete')}
+                        aria-label={confirmDelete ? t('walletCard.deleteConfirm') : t('walletCard.delete')}
                         className={`p-1.5 rounded-md transition-all ${confirmDelete
                                 ? 'bg-danger-500 text-white scale-110'
                                 : 'text-text-muted hover:text-danger-500'
@@ -193,7 +199,7 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
             {/* Body — NORMAL wallet */}
             {wallet.type === 'NORMAL' && (
                 <div className="flex items-center justify-between">
-                    <span className="text-xs text-text-muted">Số dư hiện tại</span>
+                    <span className="text-xs text-text-muted">{t('walletCard.balance')}</span>
                     <span className={`text-base font-bold ${wallet.balance >= 0 ? 'text-success-600' : 'text-danger-600'}`}>
                         {wallet.balance < 0 ? '−' : ''}{formatVND(Math.abs(wallet.balance))}
                     </span>
@@ -205,7 +211,7 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                 <>
                     <div className="flex items-center justify-between text-xs">
                         <span className="text-text-muted">
-                            Đã dùng: {formatVND(wallet.currentAmount)}
+                            {t('walletCard.used', { amount: formatVND(wallet.currentAmount) })}
                             {wallet.creditLimit ? ` / ${formatVND(wallet.creditLimit)}` : ''}
                         </span>
                         <span
@@ -228,7 +234,7 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                     )}
                     {wallet.billingDate && (
                         <div className="text-xs text-text-muted">
-                            Đáo hạn ngày {wallet.billingDate} hàng tháng
+                            {t('walletCard.dueDay', { day: wallet.billingDate })}
                         </div>
                     )}
                 </>
@@ -239,10 +245,11 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
                 <>
                     {/* Hiển thị số KỲ đã trả, không phải số tiền */}
                     <div className="flex items-center justify-between">
-                        <span className="text-xs text-text-muted">Kỳ đã trả</span>
+                        <span className="text-xs text-text-muted">{t('walletCard.periodsPaid')}</span>
                         <span className={`text-sm font-bold ${isInstallmentCompleted ? 'text-success-600' : 'text-text-primary'}`}>
-                            {periodsCompleted}
-                            {wallet.numberOfPeriods ? ` / ${wallet.numberOfPeriods} kỳ` : ' kỳ'}
+                            {wallet.numberOfPeriods
+                                ? t('walletCard.periodsOf', { done: periodsCompleted, total: wallet.numberOfPeriods })
+                                : t('walletCard.periods', { done: periodsCompleted })}
                         </span>
                     </div>
 
@@ -261,30 +268,30 @@ export const WalletCard = ({ wallet, onEdit, onClick }: WalletCardProps) => {
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="bg-surface-muted rounded-lg px-2 py-1.5">
-                            <div className="text-text-muted">Mỗi kỳ</div>
+                            <div className="text-text-muted">{t('walletCard.perPeriod')}</div>
                             <div className="font-bold text-danger-600">
                                 {wallet.monthlyPayment ? formatVND(wallet.monthlyPayment) : '—'}
                             </div>
                         </div>
                         <div className="bg-surface-muted rounded-lg px-2 py-1.5">
-                            <div className="text-text-muted">Còn lại</div>
+                            <div className="text-text-muted">{t('walletCard.remaining')}</div>
                             <div className={`font-bold ${isInstallmentCompleted ? 'text-success-600' : 'text-danger-600'}`}>
-                                {isInstallmentCompleted ? 'Đã trả hết!' : formatVND(wallet.currentAmount)}
+                                {isInstallmentCompleted ? t('walletCard.paidOffShort') : formatVND(wallet.currentAmount)}
                             </div>
                         </div>
                     </div>
 
                     {wallet.initialAmount && (
                         <div className="text-xs text-text-muted">
-                            Khoản vay: {formatVND(wallet.initialAmount)}
-                            {wallet.numberOfPeriods && ` · ${wallet.numberOfPeriods} kỳ`}
+                            {t('walletCard.loan', { amount: formatVND(wallet.initialAmount) })}
+                            {wallet.numberOfPeriods && t('walletCard.loanPeriods', { n: wallet.numberOfPeriods })}
                         </div>
                     )}
 
                     {isInstallmentCompleted && (
                         <div className="flex items-center gap-2 bg-success-50 rounded-lg px-3 py-2">
                             <span className="text-success-600 text-sm font-medium">
-                                🎉 Đã trả hết! Đóng ví để giải phóng slot.
+                                {t('walletCard.paidOffBanner')}
                             </span>
                         </div>
                     )}

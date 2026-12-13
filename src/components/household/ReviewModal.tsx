@@ -4,6 +4,7 @@ import { DS } from '@/lib/design-system'
 import { Button } from '@/components/shared/Button'
 import { useAddReview } from '@/hooks/useHousehold'
 import type { HouseholdItemResponse } from '@/types/household'
+import { useT, type MessageKey } from '@/i18n'
 
 interface ReviewModalProps {
     item: HouseholdItemResponse | null   // null = đóng
@@ -16,6 +17,7 @@ export const ReviewModal = ({ item, onClose }: ReviewModalProps) => {
     const [reviewText, setReviewText] = useState('')
     const [wouldBuyAgain, setWouldBuy] = useState<boolean | undefined>(undefined)
     const addReview = useAddReview()
+    const t = useT()
 
     const handleSubmit = async () => {
         if (!item || rating === 0) return
@@ -34,15 +36,15 @@ export const ReviewModal = ({ item, onClose }: ReviewModalProps) => {
             <div className={`${DS.card} w-full max-w-sm flex flex-col gap-4`}>
 
                 <div className="flex items-center justify-between">
-                    <h2 className={DS.heading2}>Đánh giá sản phẩm</h2>
-                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted">
+                    <h2 className={DS.heading2}>{t('review.title')}</h2>
+                    <button type="button" onClick={onClose} aria-label={t('ui.close')} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted">
                         <X size={18} />
                     </button>
                 </div>
 
                 <p className="text-sm text-text-muted">
-                    Bạn vừa dùng hết <strong className="text-text-primary">{item.name}</strong>.
-                    Đánh giá để nhớ lần sau!
+                    {t('review.intro1')} <strong className="text-text-primary">{item.name}</strong>.{' '}
+                    {t('review.intro2')}
                 </p>
 
                 {/* Star rating */}
@@ -54,6 +56,8 @@ export const ReviewModal = ({ item, onClose }: ReviewModalProps) => {
                                 onMouseEnter={() => setHovered(star)}
                                 onMouseLeave={() => setHovered(0)}
                                 onClick={() => setRating(star)}
+                                aria-label={t('review.star', { n: star })}
+                                aria-pressed={rating === star}
                                 className="transition-transform hover:scale-110">
                                 <Star
                                     size={32}
@@ -64,9 +68,7 @@ export const ReviewModal = ({ item, onClose }: ReviewModalProps) => {
                         ))}
                     </div>
                     <span className="text-xs text-text-muted">
-                        {rating === 0 ? 'Chọn số sao' :
-                            rating === 1 ? 'Tệ 😞' : rating === 2 ? 'Không tốt 😐' :
-                                rating === 3 ? 'Ổn 🙂' : rating === 4 ? 'Tốt 😊' : 'Xuất sắc 🌟'}
+                        {rating === 0 ? t('review.pick') : t(`review.r${rating}` as MessageKey)}
                     </span>
                 </div>
 
@@ -74,18 +76,19 @@ export const ReviewModal = ({ item, onClose }: ReviewModalProps) => {
                 <textarea
                     value={reviewText}
                     onChange={e => setReviewText(e.target.value)}
-                    placeholder="Cảm nhận của bạn..."
+                    placeholder={t('review.notePh')}
+                    aria-label={t('review.notePh')}
                     className={`${DS.inputBase} resize-none h-20 text-sm`}
                     rows={3}
                 />
 
                 {/* Sẽ mua lại? */}
                 <div>
-                    <label className={DS.label}>Sẽ mua lại không?</label>
+                    <label className={DS.label}>{t('review.buyAgain')}</label>
                     <div className="flex gap-2 mt-2">
                         {[
-                            { val: true, label: '✅ Có, sẽ mua lại' },
-                            { val: false, label: '❌ Không' },
+                            { val: true, label: t('review.yes') },
+                            { val: false, label: t('review.no') },
                         ].map(opt => (
                             <button key={String(opt.val)} type="button"
                                 onClick={() => setWouldBuy(opt.val)}
@@ -101,13 +104,13 @@ export const ReviewModal = ({ item, onClose }: ReviewModalProps) => {
                 </div>
 
                 <div className="flex gap-2">
-                    <Button variant="ghost" onClick={onClose} className="flex-1">Bỏ qua</Button>
+                    <Button variant="ghost" onClick={onClose} className="flex-1">{t('review.skip')}</Button>
                     <Button
                         disabled={rating === 0}
                         loading={addReview.isPending}
                         onClick={handleSubmit}
                         className="flex-1">
-                        Lưu đánh giá
+                        {t('review.save')}
                     </Button>
                 </div>
             </div>

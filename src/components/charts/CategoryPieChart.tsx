@@ -1,6 +1,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { DS } from '@/lib/design-system'
-import { formatVND } from '@/utils/format'
+import { formatCompactVND, formatVND } from '@/utils/format'
+import { useT } from '@/i18n'
 
 export interface CategoryChartData {
     categoryId: string | null
@@ -19,6 +20,7 @@ interface CategoryPieChartProps {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const CustomTooltip = ({ active, payload }: any) => {
+    const t = useT()
     if (!active || !payload?.length) return null
     const item = payload[0].payload as CategoryChartData
     return (
@@ -28,7 +30,7 @@ const CustomTooltip = ({ active, payload }: any) => {
                 <span className="font-bold text-sm text-text-primary">{item.categoryName}</span>
             </div>
             <div className="text-xs text-text-muted mt-0.5">
-                {item.percentage.toFixed(1)}% · {item.transactionCount} giao dịch
+                {t('charts.pieTooltip', { pct: item.percentage.toFixed(1), n: item.transactionCount })}
             </div>
             <div className="text-sm font-semibold text-text-primary">{formatVND(item.totalAmount)}</div>
         </div>
@@ -37,9 +39,11 @@ const CustomTooltip = ({ active, payload }: any) => {
 
 export const CategoryPieChart = ({
     data,
-    title = 'Phân bổ chi tiêu theo danh mục',
+    title,
     isLoading = false,
 }: CategoryPieChartProps) => {
+    const tr = useT()
+    const heading = title ?? tr('analytics.pieExpense')
 
     const sorted = [...(data ?? [])].sort((a, b) => b.totalAmount - a.totalAmount)
     const total = sorted.reduce((s, d) => s + d.totalAmount, 0)
@@ -63,13 +67,13 @@ export const CategoryPieChart = ({
     if (!sorted || sorted.length === 0) {
         return (
             <div className={DS.card}>
-                <h3 className={DS.heading3}>{title}</h3>
+                <h3 className={DS.heading3}>{heading}</h3>
                 <div className="flex flex-col items-center justify-center py-10 text-text-muted gap-2">
                     <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center">
                         <span className="text-xl">📊</span>
                     </div>
-                    <p className="text-sm">Chưa có dữ liệu</p>
-                    <p className="text-xs">Thêm giao dịch và phân loại để xem biểu đồ</p>
+                    <p className="text-sm">{tr('charts.noData')}</p>
+                    <p className="text-xs">{tr('charts.noDataDesc')}</p>
                 </div>
             </div>
         )
@@ -112,11 +116,10 @@ export const CategoryPieChart = ({
 
                     {/* Center text — tổng amount */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-xs text-text-muted">Tổng</span>
-                        <span className="text-sm font-bold text-text-primary leading-tight">
-                            {formatVND(total).replace(' ₫', '')}
+                        <span className="text-xs text-text-muted">{tr('charts.total')}</span>
+                        <span className="text-base font-bold text-text-primary leading-tight tabular-nums">
+                            {formatCompactVND(total)}
                         </span>
-                        <span className="text-xs text-text-muted">₫</span>
                     </div>
                 </div>
 

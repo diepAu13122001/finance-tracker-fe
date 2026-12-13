@@ -1,0 +1,145 @@
+/* Token màu — xem DESIGN.md. Theme đặt bằng data-theme trên <html> (hoặc bất kỳ phần tử nào). */
+
+/* Màu trung tính đặt ở :root (chỉ <html>) — KHÔNG dùng [data-theme] vì ô chọn màu
+   cũng có data-theme và sẽ bị trả về nền sáng khi đang ở chế độ tối. */
+:root {
+  --surface: #ffffff;
+  --surface-muted: #ecedea;
+  --surface-border: #dcded8;
+  --text-primary: #151815;
+  --text-secondary: #474b45;
+  --text-muted: #62665f;
+}
+
+:root,
+[data-theme="chanh"] {
+  --accent: #c6f36b;
+  --on-accent: #1a2e0c;
+  --ink: #1f3d12;
+  --ink-strong: #142a0b;
+  --tint: #f1fbdc;
+  --tint-strong: #e2f6b8;
+}
+
+[data-theme="troi"] {
+  --accent: #8fd3ff;
+  --on-accent: #062338;
+  --ink: #0b3a5b;
+  --ink-strong: #072840;
+  --tint: #e5f4ff;
+  --tint-strong: #c9e9ff;
+}
+
+[data-theme="dao"] {
+  --accent: #ffb4a2;
+  --on-accent: #4a170c;
+  --ink: #7a2e1d;
+  --ink-strong: #5a1f12;
+  --tint: #fff0eb;
+  --tint-strong: #ffdcd2;
+}
+
+[data-theme="oaihuong"] {
+  --accent: #d7c4ff;
+  --on-accent: #24164f;
+  --ink: #3f2c7a;
+  --ink-strong: #2c1e58;
+  --tint: #f3eeff;
+  --tint-strong: #e5daff;
+}
+
+[data-theme="nang"] {
+  --accent: #ffd86b;
+  --on-accent: #3a2a00;
+  --ink: #5c4300;
+  --ink-strong: #3f2e00;
+  --tint: #fff7db;
+  --tint-strong: #ffedb0;
+}
+
+/* ── Màu trạng thái (đổi theo sáng/tối) ─────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --success-50: #eaf6ec;
+  --success-100: #d3eed9;
+  --success-500: #1e9e4a;
+  --success-600: #15803d;
+  --success-700: #116932;
+  --danger-50: #fdecec;
+  --danger-100: #fbd5d2;
+  --danger-200: #f6b5af;
+  --danger-300: #f09389;
+  --danger-500: #d92d20;
+  --danger-600: #b42318;
+  --danger-700: #912018;
+}
+
+/* ── Chế độ tối: data-scheme="dark" trên <html> ───────────────────────────
+   Giữ nguyên màu accent (ô nổi bật vẫn sáng), làm tối nền và chữ.
+   --ink nhạt hơn để nút vẫn nổi trên nền tối mà chữ trắng vẫn đọc được. */
+[data-scheme="dark"] {
+  color-scheme: dark;
+  --surface: #191c1a;
+  --surface-muted: #0f1110;
+  --surface-border: #2c312e;
+  --text-primary: #eef1ec;
+  --text-secondary: #c5cac2;
+  --text-muted: #9ba197;
+  --tint: color-mix(in srgb, var(--accent) 14%, #191c1a);
+  --tint-strong: color-mix(in srgb, var(--accent) 26%, #191c1a);
+
+  --success-50: #12301f;
+  --success-100: #174029;
+  --success-500: #2fb35e;
+  --success-600: #6fdc8c;
+  --success-700: #8ee6a4;
+  --danger-50: #3a1715;
+  --danger-100: #4a1c19;
+  --danger-200: #6b2a25;
+  --danger-300: #84332c;
+  --danger-500: #d92d20;
+  --danger-600: #ff8a80;
+  --danger-700: #ffa39b;
+
+  /* Màu mặc định Tailwind còn dùng cứng ở vài banner cũ */
+  --color-amber-50: #2a2210;
+  --color-amber-100: #3a2e12;
+  --color-amber-200: #5a4517;
+  --color-amber-300: #6b521b;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-violet-50: #221b38;
+  --color-violet-200: #3f3366;
+  --color-violet-600: #c4b5fd;
+}
+
+[data-scheme="dark"][data-theme="chanh"] { --ink: #3f6f1f; --ink-strong: #335a19; }
+[data-scheme="dark"][data-theme="troi"] { --ink: #1d5f91; --ink-strong: #174d76; }
+[data-scheme="dark"][data-theme="dao"] { --ink: #a8432c; --ink-strong: #8c3724; }
+[data-scheme="dark"][data-theme="oaihuong"] { --ink: #6249b8; --ink-strong: #503b98; }
+[data-scheme="dark"][data-theme="nang"] { --ink: #8a6500; --ink-strong: #715200; }
+
+/* primary-500/600/700 vừa là nền nút (chữ trắng) vừa là màu chữ link.
+   Trên nền tối, chữ dùng màu accent cho dễ đọc; nền nút giữ --ink. */
+[data-scheme="dark"] .text-primary-500,
+[data-scheme="dark"] .text-primary-600,
+[data-scheme="dark"] .text-primary-700,
+[data-scheme="dark"] .hover\:text-primary-600:hover,
+[data-scheme="dark"] .hover\:text-primary-700:hover {
+  color: var(--accent);
+}
+
+/* danger-500 là nền nút đỏ (chữ trắng) → giữ đậm; khi làm màu chữ thì dùng bản sáng */
+[data-scheme="dark"] .text-danger-500,
+[data-scheme="dark"] .hover\:text-danger-500:hover {
+  color: var(--danger-600);
+}
+
+/* Màu chữ logo: theo theme khi sáng, chữ sáng khi tối */
+:root { --brand-ink: var(--ink-strong); }
+[data-scheme="dark"] { --brand-ink: var(--text-primary); }
+
+[data-scheme="dark"] .bg-white {
+  background-color: var(--surface);
+}

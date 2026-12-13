@@ -4,11 +4,11 @@ import { PeriodSelector } from '@/components/transactions/PeriodSelector'
 import { useTransactionSummary } from '@/hooks/useTransactions'
 import { SummaryCardSkeleton } from '@/components/shared/Skeleton'
 import { formatVND } from '@/utils/format'
-import { DS } from '@/lib/design-system'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePlan } from '@/hooks/usePlan'
 import { animations } from '@/lib/animations'
+import { useT } from '@/i18n'
 import type { SummaryParams } from '@/services/transactionService'
 
 // Stagger delays cho 3 cards
@@ -17,6 +17,7 @@ const CARD_DELAYS = ['delay-0', 'delay-75', 'delay-150']
 export const SummaryCards = () => {
     const navigate = useNavigate()
     const { isFree } = usePlan()
+    const t = useT()
 
     const [summaryParams, setSummaryParams] = useState<SummaryParams>({
         year: new Date().getFullYear(),
@@ -28,19 +29,19 @@ export const SummaryCards = () => {
     // Định nghĩa 3 cards với data thật
     const cards = [
         {
-            label: 'Thu nhập',
+            label: t('summary.income'),
             value: summary ? formatVND(summary.totalIncome) : '—',
             icon: TrendingUp,
             colorClass: 'text-success-600',
         },
         {
-            label: 'Chi tiêu',
+            label: t('summary.expense'),
             value: summary ? formatVND(summary.totalExpense) : '—',
             icon: TrendingDown,
             colorClass: 'text-danger-600',
         },
         {
-            label: 'Số dư',
+            label: t('summary.balance'),
             value: summary ? formatVND(summary.balance) : '—',
             icon: Wallet,
             colorClass: summary
@@ -48,17 +49,6 @@ export const SummaryCards = () => {
                 : 'text-text-primary',
         },
     ]
-
-    // Tính số ngày trong kỳ
-    const daysInPeriod = (() => {
-        if (summary?.startDate && summary?.endDate) {
-            const diff = new Date(summary.endDate).getTime()
-                - new Date(summary.startDate).getTime()
-            return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)))
-        }
-        // Fallback: số ngày đã qua trong tháng hiện tại
-        return new Date().getDate()
-    })()
 
     return (
         <div className="flex flex-col gap-4">
@@ -69,7 +59,7 @@ export const SummaryCards = () => {
             />
 
             {/* Cards với stagger animation */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {isLoading ? (
                     // Skeleton không cần animation
                     <>
@@ -93,7 +83,7 @@ export const SummaryCards = () => {
             {!isLoading && summary && (
                 <div className="grid grid-cols-2 gap-3">
                     <div className="bg-surface rounded-xl border border-surface-border px-4 py-3">
-                        <div className="text-xs text-text-muted">Chi tiêu TB/ngày</div>
+                        <div className="text-xs text-text-muted">{t('summary.avgDaily')}</div>
                         <div className="text-base font-bold text-danger-600 mt-1">
                             {(() => {
                                 // 🔄 SỬA: dùng optional chaining
@@ -107,11 +97,11 @@ export const SummaryCards = () => {
                                 return formatVND(Math.round(summary.totalExpense / daysInPeriod))
                             })()}
                         </div>
-                        <div className="text-xs text-text-muted mt-0.5">trong kỳ này</div>
+                        <div className="text-xs text-text-muted mt-0.5">{t('summary.inPeriod')}</div>
                     </div>
 
                     <div className="bg-surface rounded-xl border border-surface-border px-4 py-3">
-                        <div className="text-xs text-text-muted">Tỉ lệ tiết kiệm</div>
+                        <div className="text-xs text-text-muted">{t('summary.savingsRate')}</div>
                         <div className={`text-base font-bold mt-1 ${summary.totalIncome > 0 && summary.balance > 0
                                 ? 'text-success-600' : 'text-danger-600'
                             }`}>
@@ -120,7 +110,7 @@ export const SummaryCards = () => {
                                 : '—'
                             }
                         </div>
-                        <div className="text-xs text-text-muted mt-0.5">thu nhập tiết kiệm được</div>
+                        <div className="text-xs text-text-muted mt-0.5">{t('summary.savedIncome')}</div>
                     </div>
                 </div>
             )}
@@ -136,15 +126,15 @@ export const SummaryCards = () => {
         `}>
                     <p className="text-xs text-amber-700">
                         {summary.limitReached
-                            ? '🚫 Bạn đã đạt giới hạn 50 giao dịch tháng này.'
-                            : `⚠ ${summary.transactionCount} / 50 giao dịch tháng này.`
+                            ? t('summary.limitReached')
+                            : t('summary.limitCount', { n: summary.transactionCount })
                         }
                         {' '}
                         <button
                             onClick={() => navigate('/pricing')}
                             className="underline font-medium"
                         >
-                            Nâng cấp Plus
+                            {t('common.upgradePlus')}
                         </button>
                     </p>
                 </div>

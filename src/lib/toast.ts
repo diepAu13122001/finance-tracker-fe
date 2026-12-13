@@ -1,4 +1,5 @@
 import toast from "react-hot-toast";
+import { translate } from "@/i18n";
 
 // Wrapper với message tiếng Việt chuẩn
 export const notify = {
@@ -14,18 +15,18 @@ export const notify = {
   ) => toast.promise(promise, messages),
 };
 
-// Messages chuẩn tái sử dụng
+// Messages chuẩn tái sử dụng — getter để luôn theo ngôn ngữ hiện tại (src/i18n)
 export const TOAST_MESSAGES = {
   transaction: {
-    created: "Thêm giao dịch thành công",
-    updated: "Cập nhật giao dịch thành công",
-    deleted: "Đã xóa giao dịch",
-    error: "Có lỗi xảy ra, vui lòng thử lại",
+    get created() { return translate("toast.transactionCreated"); },
+    get updated() { return translate("toast.transactionUpdated"); },
+    get deleted() { return translate("toast.transactionDeleted"); },
+    get error() { return translate("toast.error"); },
   },
   auth: {
-    loggedOut: "Đã đăng xuất",
-    sessionExpired: "Phiên đăng nhập đã hết hạn",
-    profileUpdated: "Cập nhật hồ sơ thành công",
-    passwordChanged: "Đổi mật khẩu thành công",
+    get loggedOut() { return translate("toast.loggedOut"); },
+    get sessionExpired() { return translate("toast.sessionExpired"); },
+    get profileUpdated() { return translate("toast.profileUpdated"); },
+    get passwordChanged() { return translate("toast.passwordChanged"); },
   },
 };

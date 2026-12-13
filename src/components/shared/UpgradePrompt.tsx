@@ -3,6 +3,8 @@ import { PLAN_CONFIG } from '@/types/plans'
 import type { PlanId } from '@/types/plans'
 import { useNavigate } from 'react-router-dom'
 import { Lock } from 'lucide-react'
+import { useT, type MessageKey } from '@/i18n'
+import { formatVND } from '@/utils/format'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -17,14 +19,14 @@ interface UpgradePromptProps {
 
 // ─── Nội dung mặc định theo gói ───────────────────────────────────────────────
 
-const DEFAULT_CONTENT: Record<Exclude<PlanId, 'FREE'>, { title: string; description: string }> = {
+const DEFAULT_CONTENT: Record<Exclude<PlanId, 'FREE'>, { title: MessageKey; description: MessageKey }> = {
   PLUS: {
-    title:       'Tính năng này cần gói Plus',
-    description: 'Nâng cấp miễn phí để mở khóa danh mục, mục tiêu tài chính, AI và nhiều hơn nữa.',
+    title:       'upgrade.plusTitle',
+    description: 'upgrade.plusDesc',
   },
   PREMIUM: {
-    title:       'Tính năng này cần gói Premium',
-    description: 'Nâng cấp lên Premium để dùng theo dõi đồ dùng, AI không giới hạn và thông báo hết hạn.',
+    title:       'upgrade.premiumTitle',
+    description: 'upgrade.premiumDesc',
   },
 }
 
@@ -37,12 +39,13 @@ export const UpgradePrompt = ({
   layout = 'card',
 }: UpgradePromptProps) => {
   const navigate    = useNavigate()
+  const t           = useT()
   const config      = PLAN_CONFIG[requiredPlan]
   const content     = DEFAULT_CONTENT[requiredPlan]
   const isPremium   = requiredPlan === 'PREMIUM'
 
-  const displayTitle       = title       ?? content.title
-  const displayDescription = description ?? content.description
+  const displayTitle       = title       ?? t(content.title)
+  const displayDescription = description ?? t(content.description)
 
   // ── Layout inline: dùng trong navbar, tooltip nhỏ ──
   if (layout === 'inline') {
@@ -57,7 +60,7 @@ export const UpgradePrompt = ({
           className={isPremium ? DS.btnPremium : DS.btnPrimary}
           style={{ padding: '4px 12px', fontSize: '12px' }}
         >
-          Nâng cấp
+          {t('upgrade.short')}
         </button>
       </div>
     )
@@ -88,11 +91,11 @@ export const UpgradePrompt = ({
       {isPremium && (
         <div className="flex items-baseline gap-1">
           <span className="text-2xl font-bold text-amber-600">
-            {config.priceVnd.toLocaleString('vi-VN')}₫
+            {formatVND(config.priceVnd)}
           </span>
-          <span className={DS.muted}>/năm</span>
+          <span className={DS.muted}>{t('upgrade.perYear')}</span>
           <span className={`${DS.muted} text-xs`}>
-            (~{Math.round(config.priceVnd / 12).toLocaleString('vi-VN')}₫/tháng)
+            {t('upgrade.perMonthApprox', { amount: formatVND(Math.round(config.priceVnd / 12)) })}
           </span>
         </div>
       )}
@@ -102,7 +105,7 @@ export const UpgradePrompt = ({
         onClick={() => navigate('/pricing')}
         className={isPremium ? DS.btnPremium : DS.btnPrimary}
       >
-        {isPremium ? '💎 Nâng cấp Premium' : '⭐ Nâng cấp Plus miễn phí'}
+        {isPremium ? t('upgrade.premiumCta') : t('upgrade.plusCta')}
       </button>
 
       {/* Link phụ */}
@@ -110,7 +113,7 @@ export const UpgradePrompt = ({
         onClick={() => navigate('/pricing')}
         className={`${DS.muted} text-xs hover:text-text-secondary underline underline-offset-2`}
       >
-        Xem so sánh các gói
+        {t('upgrade.compare')}
       </button>
 
     </div>

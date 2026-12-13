@@ -1,14 +1,14 @@
 @import "tailwindcss";
+@import "./styles/themes.css";
 @config "../tailwind.config.ts"; /* Đảm bảo đường dẫn này đúng tới file config của bạn */
 
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: white;
+  color: var(--text-primary);
+  background-color: var(--surface-muted);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;

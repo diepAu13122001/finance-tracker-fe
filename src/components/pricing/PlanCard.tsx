@@ -2,6 +2,8 @@ import { DS } from '@/lib/design-system'
 import { Check } from 'lucide-react'
 import { LockedBadge } from '@/components/shared/LockedBadge'
 import type { PlanId } from '@/types/plans'
+import { useT } from '@/i18n'
+import { formatVND } from '@/utils/format'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -12,6 +14,8 @@ interface PlanCardProps {
     description: string
     features: string[]     // danh sách tính năng nổi bật
     isCurrentPlan: boolean
+    /** Gói thấp hơn gói đang dùng → không cho "nâng cấp" xuống */
+    isIncluded?: boolean
     isPopular?: boolean
     onUpgrade: () => void
 }
@@ -25,10 +29,12 @@ export const PlanCard = ({
     description,
     features,
     isCurrentPlan,
+    isIncluded = false,
     isPopular = false,
     onUpgrade,
 }: PlanCardProps) => {
     const isPremium = planId === 'PREMIUM'
+    const t = useT()
 
     return (
         <div className={`
@@ -43,7 +49,7 @@ export const PlanCard = ({
             {isPopular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span className={`${DS.badge} bg-primary-500 text-white px-3`}>
-                        Phổ biến nhất
+                        {t('pricing.popular')}
                     </span>
                 </div>
             )}
@@ -62,13 +68,13 @@ export const PlanCard = ({
             {/* Giá */}
             <div className="flex items-baseline gap-1">
                 {price === 0 ? (
-                    <span className="text-3xl font-bold text-text-primary">Miễn phí</span>
+                    <span className="text-3xl font-bold text-text-primary">{t('pricing.free')}</span>
                 ) : (
                     <>
                         <span className={`text-3xl font-bold ${isPremium ? 'text-amber-600' : 'text-primary-600'}`}>
-                            {price.toLocaleString('vi-VN')}₫
+                            {formatVND(price)}
                         </span>
-                        <span className={DS.muted}>/tháng</span>
+                        <span className={DS.muted}>{t('pricing.perMonth')}</span>
                     </>
                 )}
             </div>
@@ -89,14 +95,18 @@ export const PlanCard = ({
             {/* CTA Button */}
             {isCurrentPlan ? (
                 <div className="text-center py-2 rounded-lg bg-surface-muted">
-                    <span className={`${DS.label} text-text-muted`}>✓ Gói hiện tại của bạn</span>
+                    <span className={`${DS.label} text-text-muted`}>{t('pricing.current')}</span>
+                </div>
+            ) : isIncluded ? (
+                <div className="text-center py-2 rounded-lg bg-surface-muted">
+                    <span className={`${DS.label} text-text-muted`}>{t('pricing.included')}</span>
                 </div>
             ) : (
                 <button
                     onClick={onUpgrade}
                     className={isPremium ? DS.btnPremium : DS.btnPrimary}
                 >
-                    {price === 0 ? 'Bắt đầu miễn phí' : `Nâng cấp lên ${name}`}
+                    {price === 0 ? t('pricing.startFree') : t('pricing.upgradeTo', { name })}
                 </button>
             )}
 

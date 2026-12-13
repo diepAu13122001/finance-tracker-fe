@@ -8,14 +8,14 @@ import type { PlanId } from "@/types/plans";
 vi.mock("@/stores/authStore");
 
 const mockUsePlan = (planId: PlanId) => {
-  vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+  vi.mocked(useAuthStore).mockImplementation(((selector: (state: unknown) => unknown) =>
     selector({
       user: { email: "test@gmail.com", firstName: "Test", planId },
       token: "mock-token",
       setAuth: vi.fn(),
       logout: vi.fn(),
       isLoggedIn: () => true,
-    }),
+    })) as never,
   );
 };
 

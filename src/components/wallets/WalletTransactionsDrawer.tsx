@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { X, Plus, ArrowRight } from 'lucide-react'
 import * as Icons from 'lucide-react'
-import { DS } from '@/lib/design-system'
 import { useTransactionsByWallet } from '@/hooks/useWallets'
 import { AddTransactionModal } from '@/components/transactions/AddTransactionModal'
 import { formatVND, formatRelativeDateVI } from '@/utils/format'
 import type { WalletResponse } from '@/types/wallet'
-import { WALLET_TYPE_CONFIG } from '@/types/wallet'
+import { useT } from '@/i18n'
 
 const toPascalCase = (s: string) =>
     s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')
@@ -22,6 +21,7 @@ export const WalletTransactionsDrawer = ({
 }: WalletTransactionsDrawerProps) => {
 
     const [page, setPage] = useState(0)
+    const t = useT()
     const [isModalOpen, setIsModal] = useState(false)
 
     const isOpen = wallet !== null
@@ -37,7 +37,6 @@ export const WalletTransactionsDrawer = ({
         ? ((Icons as any)[toPascalCase(wallet.icon)] || Icons.Wallet)
         : Icons.Wallet
 
-    const config = wallet ? WALLET_TYPE_CONFIG[wallet.type] : null
 
     return (
         <>
@@ -81,10 +80,10 @@ export const WalletTransactionsDrawer = ({
                                     {wallet.name}
                                 </div>
                                 <div className="text-xs text-text-muted flex items-center gap-1.5">
-                                    <span>{config?.label}</span>
+                                    <span>{wallet && t(`walletTypes.${wallet.type}`)}</span>
                                     {wallet.status === 'CANCELLED' && (
                                         <span className="px-1.5 py-0.5 rounded-full bg-surface-muted text-text-muted font-medium">
-                                            Đã đóng
+                                            {t('walletCard.closed')}
                                         </span>
                                     )}
                                     {wallet.type === 'NORMAL' && (
@@ -96,7 +95,7 @@ export const WalletTransactionsDrawer = ({
                                     )}
                                     {wallet.type === 'DEBT' && (
                                         <span className="font-semibold text-danger-600">
-                                            · Nợ {formatVND(wallet.currentAmount)}
+                                            {t('walletDrawer.debt', { amount: formatVND(wallet.currentAmount) })}
                                         </span>
                                     )}
                                 </div>
@@ -112,7 +111,7 @@ export const WalletTransactionsDrawer = ({
                                         bg-primary-50 text-primary-600
                                         hover:bg-primary-100 transition-colors
                                     "
-                                    aria-label="Thêm giao dịch"
+                                    aria-label={t('walletDrawer.addTx')}
                                 >
                                     <Plus size={16} />
                                 </button>
@@ -120,6 +119,7 @@ export const WalletTransactionsDrawer = ({
 
                             <button
                                 onClick={onClose}
+                                aria-label={t('ui.close')}
                                 className="flex-shrink-0 p-1.5 rounded-lg hover:bg-surface-muted text-text-muted"
                             >
                                 <X size={18} />
@@ -133,7 +133,7 @@ export const WalletTransactionsDrawer = ({
 
                     {isLoading && (
                         <div className="flex items-center justify-center h-32 text-text-muted text-sm">
-                            Đang tải...
+                            {t('ui.loading')}
                         </div>
                     )}
 
@@ -147,12 +147,12 @@ export const WalletTransactionsDrawer = ({
                             </div>
                             <div className="text-center">
                                 <p className="text-sm font-semibold text-text-primary">
-                                    Chưa có giao dịch
+                                    {t('walletDrawer.empty')}
                                 </p>
                                 <p className="text-xs text-text-muted mt-1">
                                     {wallet?.status === 'ACTIVE'
-                                        ? 'Thêm giao dịch cho nguồn tiền này'
-                                        : 'Ví này đã đóng, không có giao dịch nào'}
+                                        ? t('walletDrawer.emptyActive')
+                                        : t('walletDrawer.emptyClosed')}
                                 </p>
                             </div>
                             {wallet?.status === 'ACTIVE' && (
@@ -164,7 +164,7 @@ export const WalletTransactionsDrawer = ({
                                     "
                                     style={{ backgroundColor: wallet?.color }}
                                 >
-                                    Thêm giao dịch
+                                    {t('walletDrawer.addTx')}
                                 </button>
                             )}
                         </div>
@@ -174,9 +174,7 @@ export const WalletTransactionsDrawer = ({
                     {!isLoading && data && !data.empty && (
                         <div className="divide-y divide-surface-border">
                             {data.content.map(tx => {
-                                const isIncome = tx.type === 'INCOME' || tx.source === 'transfer_in'
                                 const isTransfer = tx.type === 'TRANSFER'
-                                const isExpense = tx.type === 'EXPENSE' || tx.source === 'transfer_out'
 
                                 const amountColor = tx.source === 'transfer_in' || tx.type === 'INCOME'
                                     ? 'text-success-600'
@@ -203,7 +201,7 @@ export const WalletTransactionsDrawer = ({
                                         {/* Info */}
                                         <div className="flex-1 min-w-0">
                                             <div className="text-sm font-medium text-text-primary truncate">
-                                                {tx.note || (tx.type === 'INCOME' ? 'Thu nhập' : tx.type === 'TRANSFER' ? 'Chuyển tiền' : 'Chi tiêu')}
+                                                {tx.note || (tx.type === 'INCOME' ? t('txItem.income') : tx.type === 'TRANSFER' ? t('walletDrawer.transfer') : t('txItem.expense'))}
                                             </div>
                                             {/* Transfer: show source → target */}
                                             {isTransfer && tx.transferSourceWalletName ? (
@@ -239,7 +237,7 @@ export const WalletTransactionsDrawer = ({
                                 disabled={data.first}
                                 className="px-3 py-1.5 text-sm rounded-lg border border-surface-border disabled:opacity-40 hover:bg-surface-muted transition-colors"
                             >
-                                ← Trước
+                                {t('common.prev')}
                             </button>
                             <span className="text-xs text-text-muted font-mono">
                                 {page + 1} / {data.totalPages}
@@ -249,7 +247,7 @@ export const WalletTransactionsDrawer = ({
                                 disabled={data.last}
                                 className="px-3 py-1.5 text-sm rounded-lg border border-surface-border disabled:opacity-40 hover:bg-surface-muted transition-colors"
                             >
-                                Tiếp →
+                                {t('common.next')}
                             </button>
                         </div>
                     )}

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { X, Plus } from 'lucide-react'
 import * as Icons from 'lucide-react'
-import { DS } from '@/lib/design-system'
 import { useTransactions } from '@/hooks/useTransactions'
 import { AddTransactionModal } from '@/components/transactions/AddTransactionModal'
 import { formatVND, formatRelativeDateVI } from '@/utils/format'
 import type { CategoryResponse } from '@/types/category'
 import type { TransactionType } from '@/types/transaction'
+import { useT } from '@/i18n'
 
 const toPascalCase = (str: string): string =>
     str.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('')
@@ -24,6 +24,7 @@ export const CategoryTransactionsDrawer = ({
 }: CategoryTransactionsDrawerProps) => {
 
     const [page, setPage] = useState(0)
+    const t = useT()
     const [isModalOpen, setIsModal] = useState(false)
 
     const isOpen = category !== null
@@ -83,9 +84,9 @@ export const CategoryTransactionsDrawer = ({
                                     {category.name}
                                 </div>
                                 <div className="text-xs text-text-muted">
-                                    {category.type === 'INCOME' ? '↑ Thu nhập' : '↓ Chi tiêu'}
+                                    {category.type === 'INCOME' ? t('category.income') : t('category.expense')}
                                     {category.transactionCount !== undefined && (
-                                        <span> · {category.transactionCount} giao dịch</span>
+                                        <span> {t('category.txCount', { n: category.transactionCount })}</span>
                                     )}
                                     {category.totalAmount !== undefined && category.totalAmount > 0 && (
                                         <span
@@ -107,7 +108,7 @@ export const CategoryTransactionsDrawer = ({
                                     bg-primary-50 text-primary-600
                                     hover:bg-primary-100 transition-colors
                                 "
-                                aria-label="Thêm giao dịch"
+                                aria-label={t('walletDrawer.addTx')}
                             >
                                 <Plus size={16} />
                             </button>
@@ -132,7 +133,7 @@ export const CategoryTransactionsDrawer = ({
                     {/* Loading */}
                     {isLoading && (
                         <div className="flex items-center justify-center h-32 text-text-muted text-sm">
-                            Đang tải...
+                            {t('ui.loading')}
                         </div>
                     )}
 
@@ -147,10 +148,10 @@ export const CategoryTransactionsDrawer = ({
                             </div>
                             <div className="text-center">
                                 <p className="text-sm font-semibold text-text-primary">
-                                    Chưa có giao dịch
+                                    {t('walletDrawer.empty')}
                                 </p>
                                 <p className="text-xs text-text-muted mt-1">
-                                    Thêm giao dịch cho danh mục này
+                                    {t('category.emptyDesc')}
                                 </p>
                             </div>
                             <button
@@ -161,7 +162,7 @@ export const CategoryTransactionsDrawer = ({
                                 "
                                 style={{ backgroundColor: category?.color }}
                             >
-                                Thêm giao dịch
+                                {t('walletDrawer.addTx')}
                             </button>
                         </div>
                     )}
@@ -188,7 +189,7 @@ export const CategoryTransactionsDrawer = ({
                                     {/* Info */}
                                     <div className="flex-1 min-w-0">
                                         <div className="text-sm font-medium text-text-primary truncate">
-                                            {tx.note || (tx.type === 'INCOME' ? 'Thu nhập' : 'Chi tiêu')}
+                                            {tx.note || (tx.type === 'INCOME' ? t('txItem.income') : t('txItem.expense'))}
                                         </div>
                                         <div className="text-xs text-text-muted">
                                             {formatRelativeDateVI(tx.transactionDate)}
@@ -218,7 +219,7 @@ export const CategoryTransactionsDrawer = ({
                                 disabled={data.first}
                                 className="px-3 py-1.5 text-sm rounded-lg border border-surface-border disabled:opacity-40 hover:bg-surface-muted transition-colors"
                             >
-                                ← Trước
+                                {t('common.prev')}
                             </button>
                             <span className="text-xs text-text-muted font-mono">
                                 {page + 1} / {data.totalPages}
@@ -228,7 +229,7 @@ export const CategoryTransactionsDrawer = ({
                                 disabled={data.last}
                                 className="px-3 py-1.5 text-sm rounded-lg border border-surface-border disabled:opacity-40 hover:bg-surface-muted transition-colors"
                             >
-                                Tiếp →
+                                {t('common.next')}
                             </button>
                         </div>
                     )}

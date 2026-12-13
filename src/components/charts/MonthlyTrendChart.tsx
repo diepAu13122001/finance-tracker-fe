@@ -7,13 +7,18 @@ import { useMonthlyChart } from '@/hooks/useCharts'
 import { formatShortVND, formatVND } from '@/utils/format'
 import { ChartSkeleton } from '../shared/Skeleton'
 import { NoDataChartEmptyState } from '../shared/EmptyState'
+import { useT } from '@/i18n'
 
 // ─── Custom Tooltip ───────────────────────────────────────────────────────────
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipEntry { dataKey?: string | number; value?: number }
+interface ChartTooltipProps { active?: boolean; payload?: TooltipEntry[]; label?: string }
+
+const CustomTooltip = ({ active, payload, label }: ChartTooltipProps) => {
+    const t = useT()
     if (!active || !payload?.length) return null
 
-    const income = payload.find((p: any) => p.dataKey === 'income')?.value ?? 0
-    const expense = payload.find((p: any) => p.dataKey === 'expense')?.value ?? 0
+    const income = payload.find(p => p.dataKey === 'income')?.value ?? 0
+    const expense = payload.find(p => p.dataKey === 'expense')?.value ?? 0
 
     return (
         <div className={`${DS.card} !p-3 min-w-48 shadow-lg`}>
@@ -23,7 +28,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                 <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-success-500" />
-                        <span className="text-xs text-text-muted">Thu nhập</span>
+                        <span className="text-xs text-text-muted">{t('charts.income')}</span>
                     </div>
                     <span className="text-sm font-semibold text-success-600">
                         +{formatVND(income)}
@@ -33,7 +38,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                 <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-danger-500" />
-                        <span className="text-xs text-text-muted">Chi tiêu</span>
+                        <span className="text-xs text-text-muted">{t('charts.expense')}</span>
                     </div>
                     <span className="text-sm font-semibold text-danger-600">
                         -{formatVND(expense)}
@@ -59,6 +64,7 @@ interface MonthlyTrendChartProps {
 
 export const MonthlyTrendChart = ({ year }: MonthlyTrendChartProps) => {
     const { data, isLoading } = useMonthlyChart(year)
+    const t = useT()
 
     if (isLoading) return <ChartSkeleton />
 
@@ -72,7 +78,7 @@ export const MonthlyTrendChart = ({ year }: MonthlyTrendChartProps) => {
 
     return (
         <div className={DS.card}>
-            <h3 className={`${DS.heading3} mb-4`}>Xu hướng thu chi theo tháng</h3>
+            <h3 className={`${DS.heading3} mb-4`}>{t('charts.trendTitle')}</h3>
 
             <ResponsiveContainer width="100%" height={220}>
                 <LineChart
@@ -102,7 +108,7 @@ export const MonthlyTrendChart = ({ year }: MonthlyTrendChartProps) => {
                     <Tooltip content={<CustomTooltip />} />
 
                     <Legend
-                        formatter={(value) => value === 'income' ? 'Thu nhập' : 'Chi tiêu'}
+                        formatter={(value) => value === 'income' ? t('charts.income') : t('charts.expense')}
                         wrapperStyle={{ fontSize: 12 }}
                     />
 

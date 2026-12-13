@@ -7,12 +7,14 @@ import { NoDataChartEmptyState } from "@/components/shared/EmptyState";
 import { useHouseholdAnalytics } from "@/hooks/useHousehold";
 import { formatShortVND, formatVND } from "@/utils/format";
 import { ITEM_CATEGORY_CONFIG, type ItemCategory } from "@/types/household";
+import { useT } from "@/i18n";
 
 // Thứ tự các lớp chồng lên nhau trong cột (stacked)
 const categoryOrder: ItemCategory[] = ["SKINCARE", "HOUSECARE", "FOOD", "CLOTHES", "OTHER"];
 
 export const HouseholdAnalyticsSection = () => {
   const { data, isLoading } = useHouseholdAnalytics();
+  const t = useT();
 
   if (isLoading) return <ChartSkeleton />;
   if (!data || data.breakdown.length === 0) {
@@ -36,22 +38,24 @@ export const HouseholdAnalyticsSection = () => {
 
   const changeText =
     data.percentageChange === null
-      ? "chưa có dữ liệu tháng trước để so sánh"
-      : `${data.percentageChange >= 0 ? "+" : ""}${data.percentageChange.toFixed(1)}% so với tháng trước`;
+      ? t("household.noPrevMonth")
+      : t("household.vsLastMonth", {
+          pct: `${data.percentageChange >= 0 ? "+" : ""}${data.percentageChange.toFixed(1)}`,
+        });
 
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className={DS.heading2}>Đồ dùng gia đình</h2>
+        <h2 className={DS.heading2}>{t("household.title")}</h2>
         <p className={DS.muted}>
-          Tháng này bạn đã mua đồ dùng {formatVND(data.currentMonthTotal)} ({changeText})
+          {t("household.monthSpent", { amount: formatVND(data.currentMonthTotal), change: changeText })}
         </p>
       </div>
 
       <div className={DS.card}>
-        <h3 className={`${DS.heading3} mb-1`}>Chi tiêu đồ dùng theo tháng</h3>
+        <h3 className={`${DS.heading3} mb-1`}>{t("household.chartTitle")}</h3>
         <p className="text-xs text-text-muted mb-4">
-          Tách theo skincare, nhà cửa, thực phẩm, quần áo và khác
+          {t("household.chartDesc")}
         </p>
 
         <ResponsiveContainer width="100%" height={260}>
@@ -62,7 +66,7 @@ export const HouseholdAnalyticsSection = () => {
             <Tooltip
               formatter={(value, name) => [
                 formatVND(Number(value)),
-                ITEM_CATEGORY_CONFIG[name as ItemCategory]?.label ?? name,
+                String(name) in ITEM_CATEGORY_CONFIG ? t(`itemCategories.${String(name) as ItemCategory}`) : name,
               ]}
               labelClassName="text-text-primary font-semibold"
             />

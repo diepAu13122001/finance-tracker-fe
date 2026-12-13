@@ -8,14 +8,15 @@ import { useCategoryChart } from '@/hooks/useCharts'
 import { usePlan } from '@/hooks/usePlan'
 import { UpgradePrompt } from '@/components/shared'
 import { HouseholdAnalyticsSection } from '@/components/household/HouseholdAnalyticsSection'
+import { useT, type MessageKey } from '@/i18n'
 
 
-const MONTHS = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `Tháng ${i + 1}` }))
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const QUARTERS = [
-    { value: 1, label: 'Quý 1 (T1–T3)', startMonth: 1, endMonth: 3 },
-    { value: 2, label: 'Quý 2 (T4–T6)', startMonth: 4, endMonth: 6 },
-    { value: 3, label: 'Quý 3 (T7–T9)', startMonth: 7, endMonth: 9 },
-    { value: 4, label: 'Quý 4 (T10–T12)', startMonth: 10, endMonth: 12 },
+    { value: 1, startMonth: 1, endMonth: 3 },
+    { value: 2, startMonth: 4, endMonth: 6 },
+    { value: 3, startMonth: 7, endMonth: 9 },
+    { value: 4, startMonth: 10, endMonth: 12 },
 ]
 const CURRENT_YEAR = new Date().getFullYear()
 const YEARS = [CURRENT_YEAR, CURRENT_YEAR - 1, CURRENT_YEAR - 2]
@@ -26,22 +27,35 @@ type PieFilterMode = 'month' | 'quarter' | 'year'
 const AnalyticsPage = () => {
 
     const { isPlus, isPremium } = usePlan()
+    const t = useT()
 
     if (!isPlus) {
         return (
 
-            <div className="max-w-3xl mx-auto p-6">
+            <div className="max-w-3xl mx-auto p-4 sm:p-6">
 
                 <div>
-                    <h1 className={DS.heading1}>Phân tích</h1>
-                    <p className={DS.muted}>Xu hướng thu chi của bạn</p>
+                    <h1 className={DS.heading1}>{t('analytics.title')}</h1>
+                    <p className={DS.muted}>{t('analytics.subtitle')}</p>
                 </div>
                 <div className="mt-6"><UpgradePrompt requiredPlan="PLUS" layout="card" /></div>
             </div>
         )
     }
 
+    return <AnalyticsContent isPremium={isPremium} />
+}
+
+// Tách riêng để mọi hook luôn được gọi theo cùng thứ tự (không nằm sau return sớm ở trên)
+const AnalyticsContent = ({ isPremium }: { isPremium: boolean }) => {
     const now = new Date()
+    const t = useT()
+    const monthLabel = (m: number) => t(`monthNames.m${m}` as MessageKey)
+    const quarterLabel = (q: typeof QUARTERS[number]) => t('analytics.quarterRange', {
+        n: q.value,
+        from: t(`monthShort.m${q.startMonth}` as MessageKey),
+        to: t(`monthShort.m${q.endMonth}` as MessageKey),
+    })
 
     // ── Daily chart filters ──────────────────────────────────────────────────
     const [dailyMode, setDailyMode] = useState<DailyFilterMode>('month')
@@ -83,7 +97,12 @@ const AnalyticsPage = () => {
         : { year: dailyYear, ...quarterToMonths(dailyQuarter) }
 
     return (
-        <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
+
+            <div>
+                <h1 className={DS.heading1}>{t('analytics.title')}</h1>
+                <p className={DS.muted}>{t('analytics.subtitle')}</p>
+            </div>
 
             <PlanGate
                 requires="PREMIUM"
@@ -92,37 +111,32 @@ const AnalyticsPage = () => {
                 <HouseholdAnalyticsSection />
             </PlanGate>
 
-            <div>
-                <h1 className={DS.heading1}>Phân tích</h1>
-                <p className={DS.muted}>Xu hướng thu chi của bạn</p>
-            </div>
-
             {/* ── Chart 1: Daily ──────────────────────────────────────── */}
             <div className="flex flex-col gap-3">
                 <div>
-                    <h2 className={DS.heading2}>Thu chi theo ngày</h2>
-                    <p className={DS.muted}>So sánh thu và chi từng ngày</p>
+                    <h2 className={DS.heading2}>{t('analytics.dailyTitle')}</h2>
+                    <p className={DS.muted}>{t('analytics.dailyDesc')}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex p-1 bg-surface-muted rounded-lg">
-                        {([{ key: 'month', label: 'Theo tháng' }, { key: 'quarter', label: 'Theo quý' }] as { key: DailyFilterMode; label: string }[]).map(tab => (
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                    <div className="col-span-2 flex p-1 bg-surface-muted rounded-lg sm:w-fit">
+                        {([{ key: 'month', label: t('analytics.byMonth') }, { key: 'quarter', label: t('analytics.byQuarter') }] as { key: DailyFilterMode; label: string }[]).map(tab => (
                             <button key={tab.key} onClick={() => setDailyMode(tab.key)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${dailyMode === tab.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
+                                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${dailyMode === tab.key ? 'bg-surface text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
                                 {tab.label}
                             </button>
                         ))}
                     </div>
-                    <select value={dailyYear} onChange={e => setDailyYear(Number(e.target.value))} className={`${DS.inputBase} w-24`}>
+                    <select aria-label={t('analytics.selectYear')} value={dailyYear} onChange={e => setDailyYear(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-24`}>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
                     {dailyMode === 'month' && (
-                        <select value={dailyMonth} onChange={e => setDailyMonth(Number(e.target.value))} className={`${DS.inputBase} w-28`}>
-                            {MONTHS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+                        <select aria-label={t('analytics.selectMonth')} value={dailyMonth} onChange={e => setDailyMonth(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-28`}>
+                            {MONTHS.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
                         </select>
                     )}
                     {dailyMode === 'quarter' && (
-                        <select value={dailyQuarter} onChange={e => setDailyQuarter(Number(e.target.value))} className={`${DS.inputBase} w-40`}>
-                            {QUARTERS.map(q => <option key={q.value} value={q.value}>{q.label}</option>)}
+                        <select aria-label={t('analytics.selectQuarter')} value={dailyQuarter} onChange={e => setDailyQuarter(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-40`}>
+                            {QUARTERS.map(q => <option key={q.value} value={q.value}>{quarterLabel(q)}</option>)}
                         </select>
                     )}
                 </div>
@@ -132,12 +146,12 @@ const AnalyticsPage = () => {
             {/* ── Chart 2: Monthly trend ──────────────────────────────── */}
             <div className="flex flex-col gap-3">
                 <div>
-                    <h2 className={DS.heading2}>Xu hướng theo tháng</h2>
-                    <p className={DS.muted}>Tổng thu chi mỗi tháng trong năm</p>
+                    <h2 className={DS.heading2}>{t('analytics.trendTitle')}</h2>
+                    <p className={DS.muted}>{t('analytics.trendDesc')}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className={DS.label}>Năm:</span>
-                    <select value={trendYear} onChange={e => setTrendYear(Number(e.target.value))} className={`${DS.inputBase} w-24`}>
+                    <span className={DS.label}>{t('analytics.yearLabel')}</span>
+                    <select aria-label={t('analytics.selectYear')} value={trendYear} onChange={e => setTrendYear(Number(e.target.value))} className={`${DS.selectBase} w-24`}>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
                 </div>
@@ -147,8 +161,8 @@ const AnalyticsPage = () => {
             {/* ── Chart 3: Pie chart ──────────────────────────────────── */}
             <div className="flex flex-col gap-3">
                 <div>
-                    <h2 className={DS.heading2}>Phân bổ theo danh mục</h2>
-                    <p className={DS.muted}>Chi tiết từng danh mục</p>
+                    <h2 className={DS.heading2}>{t('analytics.pieTitle')}</h2>
+                    <p className={DS.muted}>{t('analytics.pieDesc')}</p>
                 </div>
 
                 {/* Filter row 1: type */}
@@ -156,45 +170,45 @@ const AnalyticsPage = () => {
 
                     {/* EXPENSE/INCOME toggle */}
                     <div className="flex p-1 bg-surface-muted rounded-lg">
-                        {([{ key: 'EXPENSE', label: 'Chi tiêu' }, { key: 'INCOME', label: 'Thu nhập' }] as { key: 'EXPENSE' | 'INCOME'; label: string }[]).map(tab => (
+                        {([{ key: 'EXPENSE', label: t('txItem.expense') }, { key: 'INCOME', label: t('txItem.income') }] as { key: 'EXPENSE' | 'INCOME'; label: string }[]).map(tab => (
                             <button key={tab.key} onClick={() => setPieType(tab.key)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieType === tab.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
+                                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieType === tab.key ? 'bg-surface text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
                                 {tab.label}
                             </button>
                         ))}
                     </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                     {/* Month/Quarter/Year mode */}
-                    <div className="flex p-1 bg-surface-muted rounded-lg">
+                    <div className="col-span-2 flex p-1 bg-surface-muted rounded-lg sm:w-fit">
                         {([
-                            { key: 'month', label: 'Tháng' },
-                            { key: 'quarter', label: 'Quý' },
-                            { key: 'year', label: 'Năm' },
+                            { key: 'month', label: t('period.month') },
+                            { key: 'quarter', label: t('period.quarter') },
+                            { key: 'year', label: t('period.year') },
                         ] as { key: PieFilterMode; label: string }[]).map(tab => (
                             <button key={tab.key} onClick={() => setPieMode(tab.key)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieMode === tab.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
+                                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieMode === tab.key ? 'bg-surface text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
                                 {tab.label}
                             </button>
                         ))}
                     </div>
 
                     {/* Năm */}
-                    <select value={pieYear} onChange={e => setPieYear(Number(e.target.value))} className={`${DS.inputBase} w-24`}>
+                    <select aria-label={t('analytics.selectYear')} value={pieYear} onChange={e => setPieYear(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-24`}>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
 
                     {/* Tháng — chỉ hiện khi mode = month */}
                     {pieMode === 'month' && (
-                        <select value={pieMonth} onChange={e => setPieMonth(Number(e.target.value))} className={`${DS.inputBase} w-28`}>
-                            {MONTHS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+                        <select aria-label={t('analytics.selectMonth')} value={pieMonth} onChange={e => setPieMonth(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-28`}>
+                            {MONTHS.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
                         </select>
                     )}
 
                     {/* Quý — chỉ hiện khi mode = quarter */}
                     {pieMode === 'quarter' && (
-                        <select value={pieQuarter} onChange={e => setPieQuarter(Number(e.target.value))} className={`${DS.inputBase} w-40`}>
-                            {QUARTERS.map(q => <option key={q.value} value={q.value}>{q.label}</option>)}
+                        <select aria-label={t('analytics.selectQuarter')} value={pieQuarter} onChange={e => setPieQuarter(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-40`}>
+                            {QUARTERS.map(q => <option key={q.value} value={q.value}>{quarterLabel(q)}</option>)}
                         </select>
                     )}
                 </div>
@@ -203,8 +217,8 @@ const AnalyticsPage = () => {
                     data={categoryChartData ?? []}
                     title={
                         pieType === 'EXPENSE'
-                            ? 'Phân bổ chi tiêu theo danh mục'
-                            : 'Phân bổ thu nhập theo danh mục'
+                            ? t('analytics.pieExpense')
+                            : t('analytics.pieIncome')
                     }
                     isLoading={isLoadingPie}
                 />

@@ -1,3 +1,4 @@
+import { translate } from "@/i18n";
 export const getErrorMessage = (error: unknown, fallback: string): string => {
   if (
     error &&
@@ -35,7 +36,7 @@ export const getErrorCode = (error: unknown): string | null => {
 
 export const getApiErrorMessage = (
   error: unknown,
-  fallback = "Có lỗi xảy ra, vui lòng thử lại"
+  fallback = translate("toast.error")
 ): string => {
   return getErrorMessage(error, fallback);
 };

@@ -1,17 +1,17 @@
 import { NavLink } from 'react-router-dom'
 import { usePlan } from '@/hooks/usePlan'
+import { useT, type MessageKey } from '@/i18n'
 import {
     LayoutDashboard,
     ShoppingBag,
     BarChart2,
-    Target,
     Bot,
     type LucideIcon,
     Wallet,
 } from 'lucide-react'
 
 interface BottomNavItem {
-    label: string
+    labelKey: MessageKey
     href: string
     icon: LucideIcon
     isFocus?: boolean            // center elevated button
@@ -19,15 +19,16 @@ interface BottomNavItem {
 }
 
 const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
-    { label: 'Home', href: '/', icon: LayoutDashboard },
-    { label: 'Nguồn tiền', href: '/wallets', icon: Wallet},
-    { label: 'Phân tích', href: '/analytics', icon: BarChart2, isFocus: true, requiredPlan: 'PLUS' },
-    { label: 'Đồ dùng', href: '/household', icon: ShoppingBag, requiredPlan: 'PREMIUM' },
-    { label: 'AI Chat', href: '/ai', icon: Bot, requiredPlan: 'PREMIUM' },
+    { labelKey: 'nav.home', href: '/', icon: LayoutDashboard },
+    { labelKey: 'nav.wallets', href: '/wallets', icon: Wallet},
+    { labelKey: 'nav.analytics', href: '/analytics', icon: BarChart2, isFocus: true, requiredPlan: 'PLUS' },
+    { labelKey: 'nav.household', href: '/household', icon: ShoppingBag, requiredPlan: 'PREMIUM' },
+    { labelKey: 'nav.aiChat', href: '/ai', icon: Bot, requiredPlan: 'PREMIUM' },
 ]
 
 export const BottomNav = () => {
     const { hasLevel } = usePlan()
+    const t = useT()
 
     return (
         <nav className="
@@ -45,8 +46,7 @@ export const BottomNav = () => {
                         <div key={item.href} className="flex-1 flex justify-center items-end">
                             <NavLink
                                 to={item.href}
-                                className={({ isActive }) => `
-                                    flex flex-col items-center gap-0.5 relative`}
+                                className="flex flex-col items-center gap-0.5 relative"
                             >
                                 {({ isActive }) => (
                                     <>
@@ -68,7 +68,7 @@ export const BottomNav = () => {
                                             text-xs font-semibold
                                             ${isActive ? 'text-primary-600' : 'text-text-muted'}
                                         `}>
-                                            {item.label}
+                                            {t(item.labelKey)}
                                         </span>
                                     </>
                                 )}
@@ -95,7 +95,7 @@ export const BottomNav = () => {
                                 <span className="absolute -top-1 -right-1 w-2 h-2 bg-amber-400 rounded-full" />
                             )}
                         </div>
-                        <span>{item.label}</span>
+                        <span>{t(item.labelKey)}</span>
                     </NavLink>
                 )
             })}

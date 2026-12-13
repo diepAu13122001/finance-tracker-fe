@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -6,44 +6,48 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
 import { PasswordInput } from '@/components/shared/PasswordInput'  // 👈 THÊM
-import { DS } from '@/lib/design-system'
+import { AuthLayout, Reveal } from '@/components/auth/AuthLayout'
+import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons'
 import { authService } from '@/services/authService'
 import { useAuthStore } from '@/stores/authStore'
+import { getErrorMessage } from '@/utils/errorUtils'
+import { useT, type Translate } from '@/i18n'
 
 // ─── Validation Schema ────────────────────────────────────────────────────────
 
-const registerSchema = z
+// Tạo theo ngôn ngữ hiện tại để câu báo lỗi đổi theo
+const makeRegisterSchema = (t: Translate) => z
     .object({
         firstName: z
             .string()
-            .min(1, 'Tên không được để trống')
-            .max(50, 'Tên tối đa 50 ký tự'),
+            .min(1, t('auth.validation.firstNameRequired'))
+            .max(50, t('auth.validation.firstNameMax')),
 
         lastName: z.string().optional(),
 
         email: z
             .string()
-            .min(1, 'Email không được để trống')
-            .email('Email không hợp lệ'),
+            .min(1, t('auth.validation.emailRequired'))
+            .email(t('auth.validation.emailInvalid')),
 
         password: z
             .string()
-            .min(8, 'Mật khẩu phải có ít nhất 8 ký tự')
-            .max(100, 'Mật khẩu tối đa 100 ký tự'),
+            .min(8, t('auth.validation.passwordMin'))
+            .max(100, t('auth.validation.passwordMax')),
 
         confirmPassword: z
             .string()
-            .min(1, 'Vui lòng xác nhận mật khẩu'),
+            .min(1, t('auth.validation.confirmRequired')),
     })
     .refine(
         (data) => data.password === data.confirmPassword,
         {
-            message: 'Mật khẩu xác nhận không khớp',
+            message: t('auth.validation.confirmMismatch'),
             path: ['confirmPassword'],
         }
     )
 
-type RegisterFormData = z.infer<typeof registerSchema>
+type RegisterFormData = z.infer<ReturnType<typeof makeRegisterSchema>>
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -51,6 +55,8 @@ const RegisterPage = () => {
     const navigate = useNavigate()
     const setAuth = useAuthStore(s => s.setAuth)
     const [serverError, setServerError] = useState<string | null>(null)
+    const t = useT()
+    const registerSchema = useMemo(() => makeRegisterSchema(t), [t])
 
     const {
         register,
@@ -82,118 +88,104 @@ const RegisterPage = () => {
                     firstName: response.firstName,
                     planId: response.planId,
                 },
-                response.token
+                response.token,
+                response.refreshToken ?? null
             )
             navigate('/')
-        } catch (error: any) {
-            const message = error.response?.data?.message ?? 'Đăng ký thất bại, vui lòng thử lại'
-            setServerError(message)
+        } catch (error) {
+            setServerError(getErrorMessage(error, t('auth.register.failed')))
         }
     }
 
     return (
-        <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
-            <div className="w-full max-w-md">
+        <AuthLayout>
+            <div className="flex flex-col gap-6">
+                <Reveal>
+                    <h1 className="text-3xl font-bold tracking-tight text-text-primary">{t('auth.register.title')}</h1>
+                    <p className="mt-1.5 text-sm text-text-muted">
+                        {t('auth.register.subtitleBefore')}{' '}
+                        <strong className="text-text-secondary">{t('auth.register.subtitleFree')}</strong>{' '}
+                        {t('auth.register.subtitleAfter')}
+                    </p>
+                </Reveal>
 
-                {/* Logo */}
-                <div className="text-center mb-8">
-                    <h1 className={`${DS.heading1} mb-2`}>💰 Finance Tracker</h1>
-                    <p className={DS.muted}>Tạo tài khoản miễn phí</p>
-                </div>
+                {serverError && (
+                    <div role="alert" className="rounded-2xl border border-danger-500 bg-danger-50 px-4 py-3 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
+                        <p className="text-sm text-danger-600">{serverError}</p>
+                    </div>
+                )}
 
-                <div className={`${DS.card} flex flex-col gap-5`}>
-
-                    <h2 className={DS.heading2}>Đăng ký</h2>
-
-                    {/* Server error */}
-                    {serverError && (
-                        <div className="bg-danger-50 border border-danger-500 rounded-lg px-4 py-3">
-                            <p className="text-sm text-danger-600">{serverError}</p>
-                        </div>
-                    )}
-
+                <Reveal delay={100}>
                     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-
-                        {/* Họ tên — 2 cột */}
                         <div className="grid grid-cols-2 gap-3">
                             <Input
-                                label="Tên"
-                                placeholder="Diệp"
+                                label={t('auth.register.firstName')}
+                                autoComplete="given-name"
+                                placeholder={t('auth.register.firstNamePh')}
                                 error={errors.firstName?.message}
                                 required
                                 {...register('firstName')}
                             />
                             <Input
-                                label="Họ"
-                                placeholder="Nguyễn"
+                                label={t('auth.register.lastName')}
+                                autoComplete="family-name"
+                                placeholder={t('auth.register.lastNamePh')}
                                 error={errors.lastName?.message}
                                 {...register('lastName')}
                             />
                         </div>
-
                         <Input
-                            label="Email"
+                            label={t('auth.email')}
                             type="email"
-                            placeholder="ban@email.com"
+                            autoComplete="email"
+                            placeholder={t('auth.emailPh')}
                             error={errors.email?.message}
                             required
                             {...register('email')}
                         />
-
-                        {/*
-                         * 👇 SỬA: Dùng PasswordInput cho cả 2 ô password
-                         * 
-                         * Lý do 2 ô password dùng state toggle riêng biệt:
-                         * → Khi user bật xem password chính, confirmPassword vẫn ẩn
-                         * → User có thể so sánh dễ hơn: bật 1 ô rồi đối chiếu bằng mắt
-                         * → Đây là UX tốt hơn là dùng 1 toggle chung cho cả 2
-                         */}
+                        {/* Hai ô mật khẩu có nút xem riêng để dễ đối chiếu */}
                         <PasswordInput
-                            label="Mật khẩu"
+                            label={t('auth.password')}
+                            autoComplete="new-password"
                             placeholder="••••••••"
-                            helperText="Ít nhất 8 ký tự"
+                            helperText={t('auth.register.passwordHelper')}
                             error={errors.password?.message}
                             required
                             {...register('password')}
                         />
-
                         <PasswordInput
-                            label="Xác nhận mật khẩu"
+                            label={t('auth.register.confirmPassword')}
+                            autoComplete="new-password"
                             placeholder="••••••••"
                             error={errors.confirmPassword?.message}
                             required
                             {...register('confirmPassword')}
                         />
-
                         <Button
                             type="submit"
                             variant="primary"
                             loading={isSubmitting}
-                            className="w-full mt-2"
+                            className="w-full mt-2 min-h-11 active:scale-[0.98]"
                         >
-                            Tạo tài khoản
+                            {t('auth.register.submit')}
                         </Button>
-
                     </form>
+                </Reveal>
 
-                    {/* Thông tin gói Free */}
-                    <div className="bg-surface-muted rounded-lg p-3 text-center">
-                        <p className="text-xs text-text-muted">
-                            🆓 Tài khoản mới được tạo với gói <strong>Miễn phí</strong> —
-                            tối đa 50 giao dịch/tháng
-                        </p>
-                    </div>
+                <Reveal delay={200}>
+                    <SocialLoginButtons label={t('auth.register.social')} />
+                </Reveal>
 
-                    <p className={`${DS.muted} text-center`}>
-                        Đã có tài khoản?{' '}
-                        <Link to="/login" className="text-primary-600 hover:underline font-medium">
-                            Đăng nhập
+                <Reveal delay={300}>
+                    <p className="text-center text-sm text-text-muted">
+                        {t('auth.register.haveAccount')}{' '}
+                        <Link to="/login" className="font-semibold text-primary-600 hover:underline">
+                            {t('auth.register.login')}
                         </Link>
                     </p>
-
-                </div>
+                </Reveal>
             </div>
-        </div>
+        </AuthLayout>
     )
 }
 

@@ -29,7 +29,7 @@ const Cell = ({ value }: { value: FeatureAvailability }) => {
         return <Minus size={18} className="text-text-muted mx-auto" />
     }
     return (
-        <span className="text-sm text-text-primary font-medium">{value}</span>
+        <span className="text-xs sm:text-sm text-text-primary font-medium leading-snug">{value}</span>
     )
 }
 
@@ -43,11 +43,11 @@ export const FeatureRow = ({
     highlight = false,
 }: FeatureRowProps) => (
     <div className={`
-    grid grid-cols-4 items-center gap-2 px-4 py-3 rounded-lg
+    grid grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] sm:grid-cols-4 items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-3 rounded-lg
     ${highlight ? 'bg-primary-50' : 'hover:bg-surface-muted'}
     transition-colors
   `}>
-        <span className={`${DS.body} col-span-1`}>{label}</span>
+        <span className={`${DS.body} col-span-1 max-sm:text-[13px] leading-snug`}>{label}</span>
         <div className="text-center"><Cell value={free} /></div>
         <div className="text-center"><Cell value={plus} /></div>
         <div className="text-center"><Cell value={premium} /></div>

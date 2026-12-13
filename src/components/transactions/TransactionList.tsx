@@ -9,7 +9,9 @@ import { formatRelativeDateVI } from '@/utils/format'
 import type { TransactionResponse, FilterType, TransactionType } from '@/services/transactionService'
 import { TransactionItemSkeleton, Skeleton } from '@/components/shared/Skeleton'
 import { NoTransactionsEmptyState } from '../shared/EmptyState'
-import { Search } from 'lucide-react'
+
+import { Sticker } from '@/components/shared/Sticker'
+import { useT } from '@/i18n'
 
 // ─── Helper: group by date ────────────────────────────────────────────────────
 
@@ -50,6 +52,7 @@ export const TransactionList = ({
 }: TransactionListProps = {}) => {
 
     const [page, setPage] = useState(0)
+    const t = useT() // cũng làm DayHeader vẽ lại "Hôm nay/Today" khi đổi ngôn ngữ
     const [internalFilter, setInternal] = useState<FilterType>('ALL')
     const [editData, setEditData] = useState<EditTransactionData | null>(null)
     const [isModalOpen, setIsModal] = useState(false)
@@ -95,9 +98,10 @@ export const TransactionList = ({
 
     if (error) {
         return (
-            <div className={DS.card}>
-                <p className="text-danger-600 text-sm mb-2">Không thể tải giao dịch.</p>
-                <Button variant="ghost" size="sm" onClick={() => refetch()}>Thử lại</Button>
+            <div className={`${DS.card} flex flex-col items-center gap-2 text-center`}>
+                <Sticker name="error" size="lg" />
+                <p className="text-danger-600 text-sm">{t('txList.loadError')}</p>
+                <Button variant="ghost" size="sm" onClick={() => refetch()}>{t('common.retry')}</Button>
             </div>
         )
     }
@@ -114,13 +118,11 @@ export const TransactionList = ({
                         {searchQuery ? (
                             /* Empty state khi search không tìm thấy */
                             <div className="flex flex-col items-center py-12 gap-3 text-center">
-                                <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center">
-                                    <Search size={20} className="text-text-muted" />
-                                </div>
+                                <Sticker name="not-found" size="lg" />
                                 <div>
-                                    <p className={DS.heading3}>Không tìm thấy kết quả</p>
+                                    <p className={DS.heading3}>{t('txList.notFound')}</p>
                                     <p className={`${DS.muted} mt-1`}>
-                                        Không có giao dịch nào khớp với "<strong>{searchQuery}</strong>"
+                                        {t('txList.noMatch')} "<strong>{searchQuery}</strong>"
                                     </p>
                                 </div>
                             </div>
@@ -132,7 +134,8 @@ export const TransactionList = ({
                         )}
                     </div>
                 ) : (
-                    <div className={`${DS.card} flex flex-col gap-1`}>
+                    <div className="bg-surface rounded-3xl border border-surface-border p-2 sm:p-4 flex flex-col gap-1">
+                        {/* Không ghép vào DS.card: p-2 sẽ xung đột với p-5 có sẵn trong DS.card */}
                         {dates.map(date => (
                             <div key={date}>
                                 <DayHeader date={date} transactions={grouped[date]} />
@@ -160,18 +163,18 @@ export const TransactionList = ({
                         {(data?.totalPages ?? 0) > 1 && (
                             <div className="flex items-center justify-between px-4 py-3 border-t border-surface-border mt-2">
                                 <span className={DS.muted}>
-                                    {data?.content.length} / {data?.totalElements} giao dịch
-                                    {searchQuery && ` khớp với "${searchQuery}"`}
+                                    {t('txList.count', { shown: data?.content.length ?? 0, total: data?.totalElements ?? 0 })}
+                                    {searchQuery && t('txList.matching', { q: searchQuery })}
                                 </span>
                                 <div className="flex gap-2">
                                     {!data?.first && (
                                         <Button variant="ghost" size="sm" onClick={() => setPage(p => p - 1)}>
-                                            ← Trước
+                                            {t('common.prev')}
                                         </Button>
                                     )}
                                     {!data?.last && (
                                         <Button variant="ghost" size="sm" onClick={() => setPage(p => p + 1)}>
-                                            Tiếp →
+                                            {t('common.next')}
                                         </Button>
                                     )}
                                 </div>
@@ -196,12 +199,11 @@ export const TransactionList = ({
 
 const DayHeader = ({
     date,
-    transactions,
 }: {
     date: string
     transactions: TransactionResponse[]
 }) => (
-    <div className="flex items-center justify-between px-4 py-2">
+    <div className="flex items-center justify-between px-2 sm:px-4 py-2">
         <span className="text-xs font-medium text-text-muted">
             {formatRelativeDateVI(date)}
         </span>

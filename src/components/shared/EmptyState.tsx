@@ -1,11 +1,13 @@
+import { useT } from '@/i18n'
 import { DS } from '@/lib/design-system'
 import { Button } from './Button'
 import type { LucideIcon } from 'lucide-react'
+import { Sticker, type StickerName } from './Sticker'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface EmptyStateProps {
-    icon: string           // emoji
+    sticker?: StickerName  // hình con lười, mặc định 'empty'
     title: string
     description: string
     action?: {
@@ -22,16 +24,14 @@ interface EmptyStateProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export const EmptyState = ({
-    icon,
+    sticker = 'empty',
     title,
     description,
     action,
     secondaryAction,
 }: EmptyStateProps) => (
     <div className="flex flex-col items-center justify-center text-center gap-4 py-16 px-6">
-        <span className="text-5xl" role="img" aria-label={title}>
-            {icon}
-        </span>
+        <Sticker name={sticker} size="lg" className="motion-safe:animate-float" />
 
         <div className="flex flex-col gap-1.5 max-w-xs">
             <h3 className={DS.heading3}>{title}</h3>
@@ -71,30 +71,31 @@ export const NoTransactionsEmptyState = ({
     onAdd: () => void
     filter: 'ALL' | 'INCOME' | 'EXPENSE' | 'TRANSFER'
 }) => {
+    const t = useT()
     const configs = {
         ALL: {
-            icon: '📭',
-            title: 'Chưa có giao dịch nào',
-            description: 'Bắt đầu theo dõi tài chính bằng cách thêm giao dịch đầu tiên',
-            actionLabel: 'Thêm giao dịch',
+            sticker: 'empty' as const,
+            title: t('empty.allTitle'),
+            description: t('empty.allDesc'),
+            actionLabel: t('empty.allAction'),
         },
         INCOME: {
-            icon: '📈',
-            title: 'Chưa có thu nhập nào',
-            description: 'Thêm khoản thu nhập để theo dõi dòng tiền vào',
-            actionLabel: 'Thêm thu nhập',
+            sticker: 'money-tree' as const,
+            title: t('empty.incomeTitle'),
+            description: t('empty.incomeDesc'),
+            actionLabel: t('empty.incomeAction'),
         },
         EXPENSE: {
-            icon: '📉',
-            title: 'Chưa có chi tiêu nào',
-            description: 'Thêm khoản chi tiêu để theo dõi dòng tiền ra',
-            actionLabel: 'Thêm chi tiêu',
+            sticker: 'saving' as const,
+            title: t('empty.expenseTitle'),
+            description: t('empty.expenseDesc'),
+            actionLabel: t('empty.expenseAction'),
         },
         TRANSFER: {
-            icon: '🔄',
-            title: 'Chưa có giao dịch chuyển đổi nào',
-            description: 'Thêm khoản chuyển đổi để theo dõi dòng tiền giữa các ví',
-            actionLabel: 'Thêm chuyển đổi',
+            sticker: 'face' as const,
+            title: t('empty.transferTitle'),
+            description: t('empty.transferDesc'),
+            actionLabel: t('empty.transferAction'),
         },
     }
 
@@ -102,7 +103,7 @@ export const NoTransactionsEmptyState = ({
 
     return (
         <EmptyState
-            icon={c.icon}
+            sticker={c.sticker}
             title={c.title}
             description={c.description}
             action={{ label: c.actionLabel, onClick: onAdd }}
@@ -110,19 +111,25 @@ export const NoTransactionsEmptyState = ({
     )
 }
 
-export const NoDataChartEmptyState = () => (
-    <EmptyState
-        icon="📊"
-        title="Chưa có dữ liệu"
-        description="Thêm giao dịch để xem biểu đồ phân tích thu chi"
-    />
-)
+export const NoDataChartEmptyState = () => {
+    const t = useT()
+    return (
+        <EmptyState
+            sticker="sleeping"
+            title={t('misc.noChartData')}
+            description={t('misc.noChartDataDesc')}
+        />
+    )
+}
 
-export const NoGoalsEmptyState = ({ onAdd }: { onAdd: () => void }) => (
-    <EmptyState
-        icon="🎯"
-        title="Chưa có mục tiêu nào"
-        description="Đặt mục tiêu tiết kiệm để theo dõi tiến độ tài chính"
-        action={{ label: 'Tạo mục tiêu đầu tiên', onClick: onAdd }}
-    />
-)
+export const NoGoalsEmptyState = ({ onAdd }: { onAdd: () => void }) => {
+    const t = useT()
+    return (
+        <EmptyState
+            sticker="growing"
+            title={t('misc.noGoals')}
+            description={t('misc.noGoalsDesc')}
+            action={{ label: t('misc.firstGoal'), onClick: onAdd }}
+        />
+    )
+}

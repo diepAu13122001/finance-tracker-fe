@@ -1,5 +1,6 @@
 import { DS } from '@/lib/design-system'
 import type { PlanId } from '@/types/plans'
+import { useT } from '@/i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -23,6 +24,7 @@ export const Card = ({
     requiredPlan,
     onUpgrade,
 }: CardProps) => {
+    const t = useT()
 
     const baseClass = variant === 'elevated'
         ? DS.cardMuted + ' shadow-md'
@@ -42,22 +44,22 @@ export const Card = ({
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px] p-6 text-center">
                     <span className="text-3xl mb-2">🔒</span>
                     <p className="text-sm font-semibold text-text-primary mb-1">
-                        Tính năng này cần gói{' '}
+                        {t('upgrade.needs')}{' '}
                         <span className={requiredPlan === 'PREMIUM' ? 'text-amber-600' : 'text-primary-600'}>
                             {requiredPlan === 'PREMIUM' ? '💎 Premium' : '⭐ Plus'}
                         </span>
                     </p>
                     <p className={`${DS.muted} mb-4`}>
                         {requiredPlan === 'PREMIUM'
-                            ? 'Nâng cấp để mở khóa tính năng cao cấp này'
-                            : 'Nâng cấp miễn phí để dùng tính năng này'}
+                            ? t('upgrade.unlockPremium')
+                            : t('upgrade.unlockPlus')}
                     </p>
                     {onUpgrade && (
                         <button
                             onClick={onUpgrade}
                             className={DS.btnPremium}
                         >
-                            Nâng cấp ngay
+                            {t('upgrade.now')}
                         </button>
                     )}
                 </div>

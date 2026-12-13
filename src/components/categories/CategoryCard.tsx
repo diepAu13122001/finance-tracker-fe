@@ -5,6 +5,7 @@ import { useDeleteCategory } from '@/hooks/useCategories'
 import { formatVND } from '@/utils/format'  // 👈 THÊM
 import type { CategoryResponse } from '@/types/category'
 import { useState } from 'react'
+import { useT } from '@/i18n'
 
 const toPascalCase = (str: string): string =>
     str.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('')
@@ -18,6 +19,7 @@ interface CategoryCardProps {
 export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) => {
     const [confirmDelete, setConfirmDelete] = useState(false)
     const deleteMutation = useDeleteCategory()
+    const t = useT()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const IconComponent = (Icons as any)[toPascalCase(category.icon)] || Icons.Tag
 
@@ -37,11 +39,15 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
         onEdit()
     }
 
+    // Nhóm con không hiện nhãn loại phía trước → bỏ dấu "·" mở đầu
+    const txCountText = t('category.txCount', { n: category.transactionCount ?? 0 })
+    const txLabel = category.parentCategoryId ? txCountText.replace(/^·\s*/, '') : txCountText
+
     return (
         <div
             className={`
                 ${DS.card}
-                flex items-center gap-3
+                max-sm:p-3.5 flex items-center gap-2.5 sm:gap-3
                 transition-all hover:shadow-md
                 ${onClick ? 'cursor-pointer hover:border-primary-200' : ''}
             `}
@@ -49,7 +55,7 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
         >
             {/* Icon */}
             <div
-                className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
+                className="flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center"
                 style={{ backgroundColor: category.color + '20', color: category.color }}
             >
                 <IconComponent size={20} />
@@ -58,29 +64,31 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
             {/* Info */}
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-text-primary truncate">
+                    <span className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2 break-words">
                         {category.name}
                     </span>
                     {/* Badge cảnh báo */}
                     {category.overBudget && (
                         <span className="text-xs px-1.5 py-0.5 rounded-full bg-danger-100 text-danger-700 font-bold">
-                            Vượt ngân sách
+                            {t('category.overBudget')}
                         </span>
                     )}
                     {category.warningBudget && !category.overBudget && (
                         <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">
-                            Sắp hết
+                            {t('category.nearLimit')}
                         </span>
                     )}
                 </div>
 
-                <div className="text-xs text-text-muted flex items-center gap-1.5 flex-wrap mt-0.5">
-                    <span>{category.type === 'INCOME' ? '↑ Thu nhập' : '↓ Chi tiêu'}</span>
+                <div className="text-xs text-text-muted flex items-center gap-x-1.5 gap-y-0.5 flex-wrap mt-0.5">
+                    {!category.parentCategoryId && (
+                        <span className="whitespace-nowrap">{category.type === 'INCOME' ? t('category.income') : t('category.expense')}</span>
+                    )}
                     {category.transactionCount !== undefined && (
-                        <span>· {category.transactionCount} giao dịch</span>
+                        <span className="whitespace-nowrap">{txLabel}</span>
                     )}
                     {category.totalAmount !== undefined && category.totalAmount > 0 && (
-                        <span className="font-medium" style={{ color: category.color }}>
+                        <span className="font-medium whitespace-nowrap tabular-nums" style={{ color: category.color }}>
                             · {formatVND(category.totalAmount)}
                         </span>
                     )}
@@ -89,8 +97,8 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                 {/* Budget progress với rollover info */}
                 {category.monthlyBudget && category.monthlyBudget > 0 && (
                     <div className="mt-2 flex flex-col gap-1">
-                        <div className="flex justify-between text-xs">
-                            <span className="text-text-muted">
+                        <div className="flex flex-wrap justify-between gap-x-2 text-xs">
+                            <span className="text-text-muted tabular-nums">
                                 {formatVND(category.currentMonthSpent ?? 0)}
                                 {' / '}
                                 {formatVND(category.effectiveBudget ?? category.monthlyBudget)}
@@ -122,11 +130,11 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                             <p className="text-xs">
                                 {category.rolloverAmount > 0 ? (
                                     <span className="text-success-600">
-                                        ↪ Dư tháng trước: +{formatVND(category.rolloverAmount)}
+                                        {t('category.rolloverPlus', { amount: formatVND(category.rolloverAmount) })}
                                     </span>
                                 ) : (
                                     <span className="text-danger-600">
-                                        ↪ Lố tháng trước: {formatVND(category.rolloverAmount)}
+                                        {t('category.rolloverMinus', { amount: formatVND(category.rolloverAmount) })}
                                     </span>
                                 )}
                             </p>
@@ -136,11 +144,11 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
                 <button
                     onClick={handleEdit}
-                    className="p-2 rounded-md text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors"
-                    aria-label="Sửa"
+                    className="p-1.5 sm:p-2 rounded-md text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors"
+                    aria-label={t('txItem.edit')}
                 >
                     <Pencil size={14} />
                 </button>
@@ -148,19 +156,19 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                     onClick={handleDelete}
                     disabled={deleteMutation.isPending}
                     className={`
-                        p-2 rounded-md transition-all duration-200
+                        p-1.5 sm:p-2 rounded-md transition-all duration-200
                         ${confirmDelete
                             ? 'bg-danger-500 text-white scale-110'
                             : 'text-text-muted hover:bg-surface-border hover:text-danger-500'
                         }
                     `}
-                    aria-label={confirmDelete ? 'Xác nhận xóa' : 'Xóa'}
+                    aria-label={confirmDelete ? t('txItem.confirmDelete') : t('txItem.delete')}
                 >
                     <Trash2 size={14} />
                 </button>
                 {/* 👇 THÊM: icon navigate */}
                 {onClick && (
-                    <ChevronRight size={14} className="text-text-muted ml-1" />
+                    <ChevronRight size={14} className="hidden sm:block text-text-muted ml-1" />
                 )}
             </div>
         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -6,24 +6,28 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
 import { PasswordInput } from '@/components/shared/PasswordInput'  // 👈 THÊM
-import { DS } from '@/lib/design-system'
+import { AuthLayout, Reveal } from '@/components/auth/AuthLayout'
+import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons'
 import { authService } from '@/services/authService'
 import { useAuthStore } from '@/stores/authStore'
+import { getErrorMessage } from '@/utils/errorUtils'
+import { useT, type Translate } from '@/i18n'
 
 // ─── Validation Schema ────────────────────────────────────────────────────────
 
-const loginSchema = z.object({
+// Tạo theo ngôn ngữ hiện tại để câu báo lỗi đổi theo
+const makeLoginSchema = (t: Translate) => z.object({
     email: z
         .string()
-        .min(1, 'Email không được để trống')
-        .email('Email không hợp lệ'),
+        .min(1, t('auth.validation.emailRequired'))
+        .email(t('auth.validation.emailInvalid')),
     password: z
         .string()
-        .min(1, 'Mật khẩu không được để trống')
-        .min(8, 'Mật khẩu phải có ít nhất 8 ký tự'),
+        .min(1, t('auth.validation.passwordRequired'))
+        .min(8, t('auth.validation.passwordMin')),
 })
 
-type LoginFormData = z.infer<typeof loginSchema>
+type LoginFormData = z.infer<ReturnType<typeof makeLoginSchema>>
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -31,6 +35,8 @@ const LoginPage = () => {
     const navigate = useNavigate()
     const setAuth = useAuthStore(s => s.setAuth)
     const [serverError, setServerError] = useState<string | null>(null)
+    const t = useT()
+    const loginSchema = useMemo(() => makeLoginSchema(t), [t])
 
     const {
         register,
@@ -54,81 +60,71 @@ const LoginPage = () => {
                     firstName: response.firstName,
                     planId: response.planId,
                 },
-                response.token
+                response.token,
+                response.refreshToken ?? null
             )
             navigate('/')
-        } catch (error: any) {
-            const message = error.response?.data?.message ?? 'Đăng nhập thất bại, vui lòng thử lại'
-            setServerError(message)
+        } catch (error) {
+            setServerError(getErrorMessage(error, t('auth.login.failed')))
         }
     }
 
     return (
-        <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
-            <div className="w-full max-w-md">
+        <AuthLayout>
+            <div className="flex flex-col gap-6">
+                <Reveal>
+                    <h1 className="text-3xl font-bold tracking-tight text-text-primary">{t('auth.login.title')}</h1>
+                    <p className="mt-1.5 text-sm text-text-muted">{t('auth.login.subtitle')}</p>
+                </Reveal>
 
-                {/* Logo */}
-                <div className="text-center mb-8">
-                    <h1 className={`${DS.heading1} mb-2`}>💰 Finance Tracker</h1>
-                    <p className={DS.muted}>Đăng nhập để tiếp tục</p>
-                </div>
+                {serverError && (
+                    <div role="alert" className="rounded-2xl border border-danger-500 bg-danger-50 px-4 py-3 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
+                        <p className="text-sm text-danger-600">{serverError}</p>
+                    </div>
+                )}
 
-                {/* Form card */}
-                <div className={`${DS.card} flex flex-col gap-5`}>
-
-                    <h2 className={DS.heading2}>Đăng nhập</h2>
-
-                    {/* Server error */}
-                    {serverError && (
-                        <div className="bg-danger-50 border border-danger-500 rounded-lg px-4 py-3">
-                            <p className="text-sm text-danger-600">{serverError}</p>
-                        </div>
-                    )}
-
+                <Reveal delay={100}>
                     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-
                         <Input
-                            label="Email"
+                            label={t('auth.email')}
                             type="email"
-                            placeholder="ban@email.com"
+                            autoComplete="email"
+                            placeholder={t('auth.emailPh')}
                             error={errors.email?.message}
                             {...register('email')}
                         />
-
-                        {/*
-                         * 👇 SỬA: Dùng PasswordInput thay Input type="password"
-                         * → Có nút mắt để bật/tắt hiển thị mật khẩu
-                         * → Giúp user kiểm tra trước khi submit, tránh nhập sai
-                         */}
                         <PasswordInput
-                            label="Mật khẩu"
+                            label={t('auth.password')}
+                            autoComplete="current-password"
                             placeholder="••••••••"
                             error={errors.password?.message}
                             {...register('password')}
                         />
-
                         <Button
                             type="submit"
                             variant="primary"
                             loading={isSubmitting}
-                            className="w-full mt-2"
+                            className="w-full mt-2 min-h-11 active:scale-[0.98]"
                         >
-                            Đăng nhập
+                            {t('auth.login.submit')}
                         </Button>
-
                     </form>
+                </Reveal>
 
-                    {/* Link sang register */}
-                    <p className={`${DS.muted} text-center`}>
-                        Chưa có tài khoản?{' '}
-                        <Link to="/register" className="text-primary-600 hover:underline font-medium">
-                            Đăng ký miễn phí
+                <Reveal delay={200}>
+                    <SocialLoginButtons label={t('auth.login.social')} />
+                </Reveal>
+
+                <Reveal delay={300}>
+                    <p className="text-center text-sm text-text-muted">
+                        {t('auth.login.noAccount')}{' '}
+                        <Link to="/register" className="font-semibold text-primary-600 hover:underline">
+                            {t('auth.login.register')}
                         </Link>
                     </p>
-
-                </div>
+                </Reveal>
             </div>
-        </div>
+        </AuthLayout>
     )
 }
 

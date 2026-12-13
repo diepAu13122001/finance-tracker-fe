@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { DS } from '@/lib/design-system'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,7 +25,8 @@ export const Input = ({
 }: InputProps) => {
 
     // Tự tạo id nếu không được cung cấp (để kết nối label với input)
-    const inputId = id ?? `input-${Math.random().toString(36).slice(2, 9)}`
+    const autoId = useId()
+    const inputId = id ?? `input-${autoId}`
 
     return (
         <div className="flex flex-col gap-1.5">

@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react'
 import type { CategoryResponse } from '@/types/category'
+import { useT } from '@/i18n'
 
 // Helper: convert kebab-case 'shopping-bag' → PascalCase 'ShoppingBag'
 const toPascalCase = (str: string): string =>
@@ -18,10 +19,11 @@ export const CategoryBadge = ({
     showName = true,
     truncate = false
 }: CategoryBadgeProps) => {
+    const t = useT()
     if (!category) {
         return (
             <span className="text-xs text-text-muted italic">
-                Chưa phân loại
+                {t('category.uncategorized')}
             </span>
         )
     }

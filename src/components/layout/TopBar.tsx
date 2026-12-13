@@ -1,91 +1,47 @@
-import { DS } from '@/lib/design-system'
-import { usePlan } from '@/hooks/usePlan'
-import { useAuthStore } from '@/stores/authStore'
 import { useNavigate } from 'react-router-dom'
-import { LogOut, Settings, Bell } from 'lucide-react'
-import { useQueryClient } from '@tanstack/react-query'
-import { notify, TOAST_MESSAGES } from '@/lib/toast'
+import { Bell } from 'lucide-react'
 import { useNotifications } from '@/hooks/useNotifications'
+import { BrandLogo } from '@/components/shared/BrandLogo'
+import { AccountMenu } from './AccountMenu'
+import { useT } from '@/i18n'
 
-// ─── Plan badge màu theo gói ──────────────────────────────────────────────────
-
-const PlanBadge = () => {
-    const { isFree, isPremium } = usePlan()
-
-    const config = isFree
-        ? { label: 'Free', className: `${DS.badge} bg-surface-border text-text-muted` }
-        : isPremium
-            ? { label: '💎 Premium', className: `${DS.badge} ${DS.badgePremium}` }
-            : { label: '⭐ Plus', className: `${DS.badge} ${DS.badgePrimary}` }
-
-    return <span className={config.className}>{config.label}</span>
-}
-
-
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
+// Thanh trên cùng: logo · chuông · menu tài khoản (ngôn ngữ, chế độ tối, cài đặt, đăng xuất).
 export const TopBar = () => {
-    // Thêm hook trong TopBar component
     const { unreadCount, markAllRead } = useNotifications()
     const navigate = useNavigate()
-    const user = useAuthStore(s => s.user)
-    const queryClient = useQueryClient()
-    const logout = useAuthStore(s => s.logout)
-
-
-    const handleLogout = () => {
-        logout(queryClient)
-        notify.success(TOAST_MESSAGES.auth.loggedOut)
-        navigate('/login')
-    }
+    const t = useT()
 
     return (
         <header className="h-14 bg-surface border-b border-surface-border flex items-center justify-between px-4 shrink-0">
 
             {/* Logo */}
-            <div
-                className="flex items-center gap-2 cursor-pointer"
+            <button
+                type="button"
                 onClick={() => navigate('/')}
+                aria-label={t('topbar.home')}
+                className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
-                <span className="text-xl">💰</span>
-                <span className={`${DS.heading3} hidden sm:block`}>Finance Tracker</span>
-            </div>
+                <BrandLogo wordmarkFromSm />
+            </button>
 
-            {/* Right side */}
-            <div className="flex items-center gap-3">
-                <PlanBadge />
-
-                <span className={`${DS.muted} hidden sm:block`}>
-                    {user?.firstName}
-                </span>
-
+            <div className="flex items-center gap-1 sm:gap-2">
                 <button
+                    type="button"
                     onClick={markAllRead}
-                    className="relative p-2 rounded-lg hover:bg-surface-muted text-text-muted transition-colors"
+                    aria-label={t('topbar.notifications')}
+                    className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-surface-muted text-text-muted transition-colors
+                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                     <Bell size={18} />
                     {unreadCount > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-danger-500 text-white
+                        <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-danger-500 text-white
             text-xs rounded-full flex items-center justify-center font-bold leading-none">
                             {unreadCount > 9 ? '9+' : unreadCount}
                         </span>
                     )}
                 </button>
 
-                <button
-                    onClick={() => navigate('/settings')}
-                    className="p-2 rounded-lg hover:bg-surface-muted text-text-muted hover:text-text-primary transition-colors"
-                >
-                    <Settings size={18} />
-                </button>
-
-                <button
-                    onClick={handleLogout}
-                    className="p-2 rounded-lg hover:bg-surface-muted text-text-muted hover:text-danger-500 transition-colors"
-                >
-                    <LogOut size={18} />
-                </button>
+                <AccountMenu />
             </div>
 
         </header>

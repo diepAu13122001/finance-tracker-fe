@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { DS } from '@/lib/design-system'
 import { PrivateRoute } from '@/components/shared/PrivateRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Toaster } from 'react-hot-toast'
+import { AppToaster } from '@/components/shared/AppToaster'
 import { useAuthStore } from '@/stores/authStore'
 import { useQueryClient } from '@tanstack/react-query'
 import { notify } from '@/lib/toast'
+import { translate } from '@/i18n'
+import { refreshSession } from '@/lib/api'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
@@ -18,15 +20,17 @@ const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
 const SettingPsage = lazy(() => import('@/pages/SettingsPage'))
 const CategoriesPage = lazy(() => import('@/pages/CategoriesPage'))
 const WalletsPage = lazy(() => import('@/pages/WalletsPage'))
+const GoalsPage = lazy(() => import('@/pages/GoalsPage'))
 const PaymentSuccessPage = lazy(() => import('@/pages/PaymentSuccessPage'))
 const PaymentCancelPage = lazy(() => import('@/pages/PaymentCancelPage'))
+const PaymentSimulatePage = lazy(() => import('@/pages/PaymentSimulatePage'))
 const HouseholdPage = lazy(() => import('@/pages/HouseholdPage'))
 const HouseholdItemDetailPage = lazy(() => import('@/pages/HouseholdItemDetailPage'))
 
 const PlaceholderPage = ({ title }: { title: string }) => (
   <div className="p-8">
     <h1 className={DS.heading1}>{title}</h1>
-    <p className={DS.muted}>Trang này sẽ được xây dựng sớm.</p>
+    <p className={DS.muted}>{translate('misc.comingSoon')}</p>
   </div>
 )
 
@@ -44,18 +48,20 @@ function useTokenExpiryWatcher() {
   const queryClient = useQueryClient()
 
   useEffect(() => {
-    const checkTokenExpiry = () => {
+    const checkTokenExpiry = async () => {
       const token = useAuthStore.getState().token
       if (!token) return // chưa đăng nhập → không cần check
 
       try {
         const payload = JSON.parse(atob(token.split('.')[1]))
-        const isExpired = payload.exp * 1000 < Date.now()
+        // Sắp hết hạn (< 2 phút) hoặc đã hết → làm mới trước bằng refresh token
+        const expiresSoon = payload.exp * 1000 - Date.now() < 2 * 60 * 1000
+        if (!expiresSoon) return
 
-        if (isExpired) {
-          // Token đã hết hạn → logout sạch
+        if (!(await refreshSession())) {
+          // Không làm mới được (refresh token cũng hết hạn) → logout sạch
           logout(queryClient)
-          notify.error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+          notify.error(translate('misc.sessionExpired'))
           // Redirect về login
           window.location.href = '/login'
         }
@@ -97,21 +103,11 @@ function App() {
 
   return (
     <>
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            animation: 'toastEnter 0.3s ease forwards',
-          },
-          success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } },
-          error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
-        }}
-      />
+      <AppToaster />
       <Suspense
         fallback={
           <div className="h-screen flex items-center justify-center">
-            <p className={DS.muted}>Đang tải...</p>
+            <p className={DS.muted}>{translate('ui.loading')}</p>
           </div>
         }
       >
@@ -129,12 +125,14 @@ function App() {
               <Route path="/analytics" element={<AnalyticsPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/wallets" element={<WalletsPage />} />
+              <Route path="/goals" element={<GoalsPage />} />
               <Route path="/ai" element={<PlaceholderPage title="🤖 AI Assistant" />} />
               <Route path="/household" element={<HouseholdPage />} />
               <Route path="/household/:id" element={<HouseholdItemDetailPage />} />
               <Route path="/settings" element={<SettingPsage />} />
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
               <Route path="/payment/cancel" element={<PaymentCancelPage />} />
+              <Route path="/payment/simulate" element={<PaymentSimulatePage />} />
             </Route>
           </Route>
 

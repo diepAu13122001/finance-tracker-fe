@@ -9,6 +9,7 @@ import { useDailyChart } from '@/hooks/useCharts'
 import { formatShortVND, formatVND } from '@/utils/format'
 import { ChartSkeleton } from '@/components/shared/Skeleton'
 import { NoDataChartEmptyState } from '@/components/shared/EmptyState'
+import { useT } from '@/i18n'
 
 /**
  * Tính số dư tích lũy (cumulative balance) cho mỗi ngày.
@@ -23,12 +24,15 @@ function withCumulativeBalance(data: { income: number; expense: number }[]) {
     })
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipEntry { dataKey?: string | number; value?: number }
+interface ChartTooltipProps { active?: boolean; payload?: TooltipEntry[]; label?: string }
+
+const CustomTooltip = ({ active, payload, label }: ChartTooltipProps) => {
+    const t = useT()
     if (!active || !payload?.length) return null
-    const income = payload.find((p: any) => p.dataKey === 'income')?.value ?? 0
-    const expense = payload.find((p: any) => p.dataKey === 'expense')?.value ?? 0
-    const net = payload.find((p: any) => p.dataKey === 'netBalance')?.value ?? 0
+    const income = payload.find(p => p.dataKey === 'income')?.value ?? 0
+    const expense = payload.find(p => p.dataKey === 'expense')?.value ?? 0
+    const net = payload.find(p => p.dataKey === 'netBalance')?.value ?? 0
 
     return (
         <div className={`${DS.card} !p-3 min-w-52 shadow-lg`}>
@@ -37,21 +41,21 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                 <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-success-500" />
-                        <span className="text-xs text-text-muted">Thu nhập</span>
+                        <span className="text-xs text-text-muted">{t('charts.income')}</span>
                     </div>
                     <span className="text-sm font-semibold text-success-600">+{formatVND(income)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-danger-500" />
-                        <span className="text-xs text-text-muted">Chi tiêu</span>
+                        <span className="text-xs text-text-muted">{t('charts.expense')}</span>
                     </div>
                     <span className="text-sm font-semibold text-danger-600">-{formatVND(expense)}</span>
                 </div>
                 <div className="border-t border-surface-border pt-1.5 mt-0.5 flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-primary-500" />
-                        <span className="text-xs text-text-muted">Số dư lũy kế</span>
+                        <span className="text-xs text-text-muted">{t('charts.cumulative')}</span>
                     </div>
                     <span className={`text-sm font-bold ${net >= 0 ? 'text-primary-600' : 'text-danger-600'}`}>
                         {net >= 0 ? '+' : ''}{formatVND(net)}
@@ -71,6 +75,7 @@ interface DailyBarChartProps {
 
 export const DailyBarChart = ({ year, month, startMonth, endMonth }: DailyBarChartProps) => {
     const { data: rawData, isLoading } = useDailyChart({ year, month, startMonth, endMonth })
+    const t = useT()
 
     if (isLoading) return <ChartSkeleton />
     if (!rawData || rawData.length === 0) {
@@ -83,10 +88,10 @@ export const DailyBarChart = ({ year, month, startMonth, endMonth }: DailyBarCha
 
     return (
         <div className={DS.card}>
-            <h3 className={`${DS.heading3} mb-1`}>Thu chi theo ngày</h3>
+            <h3 className={`${DS.heading3} mb-1`}>{t('analytics.dailyTitle')}</h3>
             <p className="text-xs text-text-muted mb-4">
-                Cột: thu nhập / chi tiêu từng ngày &nbsp;·&nbsp;
-                <span className="text-primary-600 font-medium">Đường: số dư tích lũy</span>
+                {t('charts.dailyLegend')} &nbsp;·&nbsp;
+                <span className="text-primary-600 font-medium">{t('charts.dailyLine')}</span>
             </p>
 
             {/**
@@ -131,9 +136,9 @@ export const DailyBarChart = ({ year, month, startMonth, endMonth }: DailyBarCha
 
                     <Legend
                         formatter={v =>
-                            v === 'income' ? 'Thu nhập'
-                                : v === 'expense' ? 'Chi tiêu'
-                                    : 'Số dư lũy kế'
+                            v === 'income' ? t('charts.income')
+                                : v === 'expense' ? t('charts.expense')
+                                    : t('charts.cumulative')
                         }
                         wrapperStyle={{ fontSize: 12 }}
                     />

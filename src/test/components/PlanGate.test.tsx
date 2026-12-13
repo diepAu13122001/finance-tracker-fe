@@ -25,7 +25,7 @@ const mockPlan = (planId: PlanId) => {
             const levels: Record<PlanId, number> = { FREE: 1, PLUS: 2, PREMIUM: 3 }
             return levels[planId] >= levels[required]
         },
-        planConfig: {} as any,
+        planConfig: {} as never,
     })
 }
 

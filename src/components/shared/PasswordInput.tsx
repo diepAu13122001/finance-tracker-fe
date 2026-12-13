@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { DS } from '@/lib/design-system'
+import { translate } from '@/i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -32,7 +33,8 @@ export const PasswordInput = ({
     const [show, setShow] = useState(false)
 
     // Tự sinh id nếu không truyền vào — cần để label htmlFor hoạt động
-    const inputId = id ?? `pw-input-${Math.random().toString(36).slice(2, 9)}`
+    const autoId = useId()
+    const inputId = id ?? `pw-input-${autoId}`
 
     return (
         <div className="flex flex-col gap-1.5">
@@ -79,7 +81,7 @@ export const PasswordInput = ({
                         transition-colors duration-150
                         focus:outline-none
                     "
-                    aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    aria-label={show ? translate('misc.hidePassword') : translate('misc.showPassword')}
                 >
                     {show ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
