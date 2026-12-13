@@ -1,12 +1,11 @@
 import { useNavigate } from 'react-router-dom'
-import { Wallet, ChevronRight, Plus } from 'lucide-react'
+import { Wallet, ChevronRight, Plus, type LucideIcon } from 'lucide-react'
 import * as Icons from 'lucide-react'
 import { DS } from '@/lib/design-system'
 import { usePlan } from '@/hooks/usePlan'
 import { formatVND } from '@/utils/format'
 import { Skeleton } from '@/components/shared/Skeleton'
 import { useActiveWallets } from '@/hooks/useWallets'
-import { WALLET_TYPE_CONFIG } from '@/types/wallet'
 import { useT } from '@/i18n'
 
 const toPascalCase = (s: string) =>
@@ -81,9 +80,7 @@ export const WalletSummaryWidget = () => {
             {/* Wallet cards — lưới tự xuống dòng (không cuộn ngang, không bị cắt mép) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {wallets.map(wallet => {
-                    const config = WALLET_TYPE_CONFIG[wallet.type]
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const IconComp = (Icons as any)[toPascalCase(wallet.icon)] || Wallet
+                    const IconComp = (Icons as unknown as Record<string, LucideIcon>)[toPascalCase(wallet.icon)] || Wallet
 
                     return (
                         <div

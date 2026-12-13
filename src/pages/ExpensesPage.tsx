@@ -3,26 +3,10 @@ import { DS } from '@/lib/design-system'
 import { Button } from '@/components/shared/Button'
 import { TransactionList } from '@/components/transactions/TransactionList'
 import { AddTransactionModal } from '@/components/transactions/AddTransactionModal'
-import { Download, Plus, Search, X, FileText } from 'lucide-react'
+import { Download, Plus, Search, X } from 'lucide-react'
 import type { FilterType, TransactionType } from '@/types/transaction'
-import { exportService } from '@/services/exportService'
-import { notify } from '@/lib/toast'
 import { ExportModal } from '@/components/transactions/ExportModal'
 import { useT } from '@/i18n'
-
-// ─── Export Date Range Modal ──────────────────────────────────────────────────
-interface ExportParams {
-    year: number
-    month?: number
-    format: 'excel' | 'pdf'
-}
-
-interface ExportModalProps {
-    isOpen: boolean
-    onClose: () => void
-    onExport: (params: ExportParams) => void
-    isLoading: boolean
-}
 
 // ─── ExpensesPage ─────────────────────────────────────────────────────────────
 
@@ -30,7 +14,6 @@ const ExpensesPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [isExportOpen, setIsExportOpen] = useState(false)
     const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
-    const [isExporting, setIsExporting] = useState(false)
     const t = useT()
 
     // ── Search state với debounce ──────────────────────────────────────────────
@@ -60,26 +43,6 @@ const ExpensesPage = () => {
     // Map FilterType → TransactionType cho AddTransactionModal
     const defaultTypeForModal: TransactionType =
         activeFilter === 'INCOME' ? 'INCOME' : 'EXPENSE'
-
-    // ── Export handler ─────────────────────────────────────────────────────────
-
-    const handleExport = async ({ year, month, format }: ExportParams) => {
-        setIsExporting(true)
-        try {
-            if (format === 'pdf') {
-                await exportService.downloadPdf(year, month)
-                notify.success(t('exportModal.success', { format: 'PDF' }))
-            } else {
-                await exportService.downloadExcel(year, month)
-                notify.success(t('exportModal.success', { format: 'Excel' }))
-            }
-            setIsExportOpen(false)
-        } catch {
-            notify.error(t('exportModal.failed'))
-        } finally {
-            setIsExporting(false)
-        }
-    }
 
     return (
         <div className="max-w-2xl mx-auto p-6 flex flex-col gap-6">

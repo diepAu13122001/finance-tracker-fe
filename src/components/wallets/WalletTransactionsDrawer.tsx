@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { X, Plus, ArrowRight } from 'lucide-react'
 import * as Icons from 'lucide-react'
-import { DS } from '@/lib/design-system'
 import { useTransactionsByWallet } from '@/hooks/useWallets'
 import { AddTransactionModal } from '@/components/transactions/AddTransactionModal'
 import { formatVND, formatRelativeDateVI } from '@/utils/format'
@@ -175,9 +174,7 @@ export const WalletTransactionsDrawer = ({
                     {!isLoading && data && !data.empty && (
                         <div className="divide-y divide-surface-border">
                             {data.content.map(tx => {
-                                const isIncome = tx.type === 'INCOME' || tx.source === 'transfer_in'
                                 const isTransfer = tx.type === 'TRANSFER'
-                                const isExpense = tx.type === 'EXPENSE' || tx.source === 'transfer_out'
 
                                 const amountColor = tx.source === 'transfer_in' || tx.type === 'INCOME'
                                     ? 'text-success-600'

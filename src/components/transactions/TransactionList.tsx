@@ -199,7 +199,6 @@ export const TransactionList = ({
 
 const DayHeader = ({
     date,
-    transactions,
 }: {
     date: string
     transactions: TransactionResponse[]

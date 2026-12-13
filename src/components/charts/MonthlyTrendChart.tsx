@@ -10,12 +10,15 @@ import { NoDataChartEmptyState } from '../shared/EmptyState'
 import { useT } from '@/i18n'
 
 // ─── Custom Tooltip ───────────────────────────────────────────────────────────
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipEntry { dataKey?: string | number; value?: number }
+interface ChartTooltipProps { active?: boolean; payload?: TooltipEntry[]; label?: string }
+
+const CustomTooltip = ({ active, payload, label }: ChartTooltipProps) => {
     const t = useT()
     if (!active || !payload?.length) return null
 
-    const income = payload.find((p: any) => p.dataKey === 'income')?.value ?? 0
-    const expense = payload.find((p: any) => p.dataKey === 'expense')?.value ?? 0
+    const income = payload.find(p => p.dataKey === 'income')?.value ?? 0
+    const expense = payload.find(p => p.dataKey === 'expense')?.value ?? 0
 
     return (
         <div className={`${DS.card} !p-3 min-w-48 shadow-lg`}>

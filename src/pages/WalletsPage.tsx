@@ -239,7 +239,7 @@ const EmptyState = ({ title, desc, onAdd, locked }: { title: string; desc: strin
   const t = useT()
   return (
   <div className={`${DS.card} text-center py-10`}>
-    <Sticker name="empty" size="lg" className="mx-auto mb-3" />
+    <Sticker name="broke" size="lg" className="mx-auto mb-3" />
     <p className={DS.heading3}>{title}</p>
     <p className={`${DS.muted} mt-2 mb-4`}>{desc}</p>
     {locked

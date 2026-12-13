@@ -4,7 +4,6 @@ import { PeriodSelector } from '@/components/transactions/PeriodSelector'
 import { useTransactionSummary } from '@/hooks/useTransactions'
 import { SummaryCardSkeleton } from '@/components/shared/Skeleton'
 import { formatVND } from '@/utils/format'
-import { DS } from '@/lib/design-system'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePlan } from '@/hooks/usePlan'
@@ -50,17 +49,6 @@ export const SummaryCards = () => {
                 : 'text-text-primary',
         },
     ]
-
-    // Tính số ngày trong kỳ
-    const daysInPeriod = (() => {
-        if (summary?.startDate && summary?.endDate) {
-            const diff = new Date(summary.endDate).getTime()
-                - new Date(summary.startDate).getTime()
-            return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)))
-        }
-        // Fallback: số ngày đã qua trong tháng hiện tại
-        return new Date().getDate()
-    })()
 
     return (
         <div className="flex flex-col gap-4">

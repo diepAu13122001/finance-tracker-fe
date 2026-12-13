@@ -19,7 +19,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 const DevKit = () => {
     const navigate = useNavigate()
-    const { plan, isFree, isPremium } = usePlan()
+    const { plan } = usePlan()
 
     return (
         <div className="p-8 flex flex-col gap-12 max-w-2xl mx-auto">

@@ -1,4 +1,3 @@
-import { DS } from '@/lib/design-system'
 import type { FilterType } from '@/services/transactionService'
 import { useT, type MessageKey } from '@/i18n'
 

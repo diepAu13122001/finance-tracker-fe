@@ -15,7 +15,7 @@ interface HouseholdItemCardProps {
     onClick?: () => void
 }
 
-export const HouseholdItemCard = ({ item, onEdit, onReview, onClick }: HouseholdItemCardProps) => {
+export const HouseholdItemCard = ({ item, onEdit, onReview }: HouseholdItemCardProps) => {
     const [confirmDelete, setConfirmDelete] = useState(false)
     const updateStatus = useUpdateItemStatus()
     const deleteMutation = useDeleteHouseholdItem()

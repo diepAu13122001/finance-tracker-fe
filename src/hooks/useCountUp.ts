@@ -4,8 +4,6 @@ export const useCountUp = (target: number, duration = 800) => {
   const [current, setCurrent] = useState(0)
 
   useEffect(() => {
-    if (target === 0) { setCurrent(0); return }
-
     const startTime = Date.now()
     const startValue = 0
 
@@ -20,7 +18,8 @@ export const useCountUp = (target: number, duration = 800) => {
       if (progress < 1) requestAnimationFrame(tick)
     }
 
-    requestAnimationFrame(tick)
+    const frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
   }, [target, duration])
 
   return current

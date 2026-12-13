@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { ChevronDown, Wallet, Plus } from 'lucide-react'
+import { ChevronDown, Wallet, Plus, type LucideIcon } from 'lucide-react'
 import * as Icons from 'lucide-react'
 import { useActiveWallets } from '@/hooks/useWallets'
 import { DS } from '@/lib/design-system'
 import { WALLET_TYPE_CONFIG } from '@/types/wallet'
 import { formatVND } from '@/utils/format'
 import { useNavigate } from 'react-router-dom'
-import { usePlan } from '@/hooks/usePlan'
 import { useT } from '@/i18n'
 
 const toPascalCase = (s: string) =>
@@ -33,7 +32,6 @@ export const WalletSelector = ({
     const [open, setOpen] = useState(false)
     const t = useT()
     const navigate = useNavigate()
-    const { isPlus } = usePlan()
     const { data: allWallets, isLoading } = useActiveWallets(true) // luôn fetch
     const wallets = allWallets?.filter(w => w.id !== excludeWalletId) ?? []
     const selected = wallets?.find(w => w.id === value) ?? null
@@ -53,7 +51,7 @@ export const WalletSelector = ({
                     <div className="flex items-center gap-2">
                         <div className="w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0"
                             style={{ backgroundColor: selected.color + '25', color: selected.color }}>
-                            {(() => { const I = (Icons as any)[toPascalCase(selected.icon)] || Wallet; return <I size={14} /> })()}
+                            {(() => { const I = (Icons as unknown as Record<string, LucideIcon>)[toPascalCase(selected.icon)] || Wallet; return <I size={14} /> })()}
                         </div>
                         <span className="text-sm font-medium">{selected.name}</span>
                         <span className={`text-xs px-1.5 py-0.5 rounded-full ${WALLET_TYPE_CONFIG[selected.type].bgClass} ${WALLET_TYPE_CONFIG[selected.type].textClass}`}>
@@ -76,7 +74,7 @@ export const WalletSelector = ({
             {open && (
                 <>
                     <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-                    <div className="absolute z-40 mt-1 w-full bg-white rounded-xl shadow-xl border border-surface-border max-h-72 overflow-y-auto">
+                    <div className="absolute z-40 mt-1 w-full bg-surface rounded-xl shadow-xl border border-surface-border max-h-72 overflow-y-auto">
 
                         {!required && (
                             <button type="button" onClick={() => { onChange(null); setOpen(false) }}
@@ -88,7 +86,7 @@ export const WalletSelector = ({
                         {isLoading && <div className="px-3 py-4 text-sm text-text-muted">{t('walletSelect.loading')}</div>}
 
                         {!isLoading && wallets?.map(wallet => {
-                            const IconComp = (Icons as any)[toPascalCase(wallet.icon)] || Wallet
+                            const IconComp = (Icons as unknown as Record<string, LucideIcon>)[toPascalCase(wallet.icon)] || Wallet
                             const config = WALLET_TYPE_CONFIG[wallet.type]
                             return (
                                 <button key={wallet.id} type="button"

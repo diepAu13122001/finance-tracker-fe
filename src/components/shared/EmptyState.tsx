@@ -86,7 +86,7 @@ export const NoTransactionsEmptyState = ({
             actionLabel: t('empty.incomeAction'),
         },
         EXPENSE: {
-            sticker: 'sleeping' as const,
+            sticker: 'saving' as const,
             title: t('empty.expenseTitle'),
             description: t('empty.expenseDesc'),
             actionLabel: t('empty.expenseAction'),

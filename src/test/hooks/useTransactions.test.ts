@@ -1,7 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createElement } from "react";
 import { transactionService } from "@/services/transactionService";
 
 // Mock transactionService
@@ -13,15 +10,6 @@ vi.mock("@/services/transactionService", () => ({
     delete: vi.fn(),
   },
 }));
-
-// Wrapper cần thiết cho hooks dùng React Query
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return ({ children }: { children: React.ReactNode }) =>
-    createElement(QueryClientProvider, { client: queryClient }, children);
-};
 
 describe("transactionService mock tests", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -49,7 +37,7 @@ describe("transactionService mock tests", () => {
       empty: false,
     };
 
-    vi.mocked(transactionService.getAll).mockResolvedValueOnce(mockPage as any);
+    vi.mocked(transactionService.getAll).mockResolvedValueOnce(mockPage as never);
 
     const result = await transactionService.getAll(0, 20, "ALL");
 
@@ -68,7 +56,7 @@ describe("transactionService mock tests", () => {
       limitReached: false,
     };
     vi.mocked(transactionService.getSummary).mockResolvedValueOnce(
-      mockSummary as any,
+      mockSummary as never,
     );
 
     const result = await transactionService.getSummary({
@@ -90,7 +78,7 @@ describe("transactionService mock tests", () => {
       limitReached: true,
     };
     vi.mocked(transactionService.getSummary).mockResolvedValueOnce(
-      mockSummary as any,
+      mockSummary as never,
     );
 
     const result = await transactionService.getSummary({});

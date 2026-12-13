@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { X } from 'lucide-react'
+import { X, type LucideIcon } from 'lucide-react'
 import * as Icons from 'lucide-react'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
@@ -213,7 +213,7 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
                         <label className={DS.label}>{t('ui.icon')}</label>
                         <div className="grid grid-cols-8 gap-2 mt-2">
                             {WALLET_ICONS.map(iconName => {
-                                const IconComp = (Icons as any)[toPascalCase(iconName)] || Icons.Wallet
+                                const IconComp = (Icons as unknown as Record<string, LucideIcon>)[toPascalCase(iconName)] || Icons.Wallet
                                 const isSel = iconName === selectedIcon
                                 return (
                                     <button key={iconName} type="button" onClick={() => setSelectedIcon(iconName)}

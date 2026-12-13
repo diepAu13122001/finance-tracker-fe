@@ -5,7 +5,6 @@ import {
     LayoutDashboard,
     ShoppingBag,
     BarChart2,
-    Target,
     Bot,
     type LucideIcon,
     Wallet,
@@ -47,8 +46,7 @@ export const BottomNav = () => {
                         <div key={item.href} className="flex-1 flex justify-center items-end">
                             <NavLink
                                 to={item.href}
-                                className={({ isActive }) => `
-                                    flex flex-col items-center gap-0.5 relative`}
+                                className="flex flex-col items-center gap-0.5 relative"
                             >
                                 {({ isActive }) => (
                                     <>

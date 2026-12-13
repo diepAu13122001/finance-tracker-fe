@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { X, Plus } from 'lucide-react'
 import * as Icons from 'lucide-react'
-import { DS } from '@/lib/design-system'
 import { useTransactions } from '@/hooks/useTransactions'
 import { AddTransactionModal } from '@/components/transactions/AddTransactionModal'
 import { formatVND, formatRelativeDateVI } from '@/utils/format'

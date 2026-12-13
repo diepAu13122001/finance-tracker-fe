@@ -94,8 +94,8 @@ const PricingPage = () => {
         try {
             const { checkoutUrl } = await paymentService.createPaymentLink(planId)
             // Redirect cứng — PayOS host trang thanh toán ngoài app
-            window.location.href = checkoutUrl
-        } catch (err) {
+            window.location.assign(checkoutUrl)
+        } catch {
             notify.error(t('pricing.linkFailed'))
             setUpgrading(null)
         }

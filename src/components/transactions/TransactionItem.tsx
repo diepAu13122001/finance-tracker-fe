@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Trash2, Pencil, ArrowRight } from 'lucide-react'
 import * as Icons from 'lucide-react'
-import { DS } from '@/lib/design-system'
-import { formatVND, formatRelativeDateVI } from '@/utils/format'
+import { formatVND } from '@/utils/format'
 import { useDeleteTransaction } from '@/hooks/useTransactions'
 import type { TransactionResponse } from '@/types/transaction'
 import { useT } from '@/i18n'
@@ -18,14 +17,13 @@ interface TransactionItemProps {
     hideDate?: boolean
 }
 
-export const TransactionItem = ({ transaction, onEdit, hideDate = false }: TransactionItemProps) => {
+export const TransactionItem = ({ transaction, onEdit }: TransactionItemProps) => {
     const [confirmDelete, setConfirmDelete] = useState(false)
     const t = useT()
     const deleteMutation = useDeleteTransaction()
 
     const isIncome = transaction.type === 'INCOME'
     const isTransfer = transaction.type === 'TRANSFER'
-    const isExpense = transaction.type === 'EXPENSE'
 
     // ── Icon bên trái: ưu tiên category icon, fallback về type icon ───────────
     const CategoryIconComponent = transaction.category

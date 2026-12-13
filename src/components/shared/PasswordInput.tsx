@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { DS } from '@/lib/design-system'
 import { translate } from '@/i18n'
@@ -33,7 +33,8 @@ export const PasswordInput = ({
     const [show, setShow] = useState(false)
 
     // Tự sinh id nếu không truyền vào — cần để label htmlFor hoạt động
-    const inputId = id ?? `pw-input-${Math.random().toString(36).slice(2, 9)}`
+    const autoId = useId()
+    const inputId = id ?? `pw-input-${autoId}`
 
     return (
         <div className="flex flex-col gap-1.5">

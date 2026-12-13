@@ -3,7 +3,7 @@ import { DS } from '@/lib/design-system'
 import { Button } from '@/components/shared/Button'
 import { exportService } from '@/services/exportService'
 import { notify } from '@/lib/toast'
-import { getErrorMessage, getErrorCode } from '@/utils/errorUtils'
+import { getErrorMessage } from '@/utils/errorUtils'
 import { useT, type MessageKey } from '@/i18n'
 
 
@@ -63,7 +63,6 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
             }
             onClose()
         } catch (error: unknown) {
-            const code = getErrorCode(error)
             const message = getErrorMessage(error, t('toast.error'))
             setServerError(message)
         } finally {

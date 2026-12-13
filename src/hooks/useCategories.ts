@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { categoryService } from "@/services/categoryService";
-import type { CategoryRequest, CategoryResponse } from "@/types/category";
+import type { CategoryRequest } from "@/types/category";
 import { notify } from "@/lib/toast";
 import { getApiErrorMessage } from "@/utils/errorUtils";
 import type { TopSpendingParams } from "@/services/categoryService";
