@@ -13,9 +13,11 @@ interface AuthUser {
 interface AuthState {
   user: AuthUser | null;
   token: string | null;
+  refreshToken: string | null; // đổi lấy token mới khi token hết hạn (15 phút)
 
   // Actions
-  setAuth: (user: AuthUser, token: string) => void;
+  /** refreshToken bỏ trống → giữ refresh token đang có. */
+  setAuth: (user: AuthUser, token: string, refreshToken?: string | null) => void;
   logout: (queryClient?: { clear: () => void }) => void;
 
   // Computed helpers
@@ -29,16 +31,17 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       user: null,
       token: null,
+      refreshToken: null,
 
-      setAuth: (user, token) => {
+      setAuth: (user, token, refreshToken) => {
         localStorage.setItem("token", token); // interceptor Axios vẫn đọc từ đây
-        set({ user, token });
+        set((s) => ({ user, token, refreshToken: refreshToken === undefined ? s.refreshToken : refreshToken }));
       },
 
       logout: (queryClient) => {
         localStorage.removeItem("token");
         queryClient?.clear(); // xóa toàn bộ cache TanStack Query
-        set({ user: null, token: null });
+        set({ user: null, token: null, refreshToken: null });
       },
 
       isLoggedIn: () => get().token !== null && get().user !== null,
@@ -49,6 +52,7 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         user: state.user,
         token: state.token,
+        refreshToken: state.refreshToken,
       }),
     },
   ),

@@ -22,3 +22,13 @@ export const paymentService = {
     return data;
   },
 };
+
+/** Chỉ dùng khi backend chạy local với PAYMENT_SIMULATE=true. */
+export const simulatedPaymentService = {
+  confirm: async (orderCode: string): Promise<void> => {
+    await api.post(`/api/payments/simulate/${encodeURIComponent(orderCode)}/confirm`);
+  },
+  cancel: async (orderCode: string): Promise<void> => {
+    await api.post(`/api/payments/simulate/${encodeURIComponent(orderCode)}/cancel`);
+  },
+};
