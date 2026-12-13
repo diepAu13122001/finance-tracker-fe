@@ -13,6 +13,8 @@ import { ITEM_CATEGORY_CONFIG, ITEM_STATUS_CONFIG } from '@/types/household'
 import type { HouseholdItemResponse, ItemCategory, ItemStatus } from '@/types/household'
 import { UpgradePrompt } from '@/components/shared'
 import { usePlan } from '@/hooks/usePlan'
+import { Sticker } from '@/components/shared/Sticker'
+import { useT } from '@/i18n'
 
 type HouseholdTab = 'ITEMS' | 'TOP_RATED'
 
@@ -24,12 +26,14 @@ const HouseholdPage = () => {
     const [editing, setEditing] = useState<HouseholdItemResponse | null>(null)
     const [reviewItem, setReviewItem] = useState<HouseholdItemResponse | null>(null)
 
-    const { data, isLoading } = useHouseholdItems(0, 50, statusFilter, catFilter)
-    const { data: topRated, isLoading: loadingTop } = useTopRatedItems()
+    const { isPremium } = usePlan()
+    // Chưa đủ gói → không gọi API (tránh 403 + thử lại vô ích)
+    const { data, isLoading } = useHouseholdItems(0, 50, statusFilter, catFilter, isPremium)
+    const { data: topRated, isLoading: loadingTop } = useTopRatedItems(undefined, isPremium)
 
     const items = data?.content ?? []
     const expiringCount = items.filter(i => i.expiringSoon || i.expired).length
-    const { isPremium } = usePlan()
+    const t = useT()
 
     if (!isPremium) {
         return (
@@ -37,8 +41,8 @@ const HouseholdPage = () => {
             <div className="max-w-3xl mx-auto p-6">
 
                 <div>
-                    <h1 className={DS.heading1}>Đồ dùng gia đình</h1>
-                    <p className={DS.muted}>Theo dõi và đánh giá sản phẩm</p>
+                    <h1 className={DS.heading1}>{t('household.title')}</h1>
+                    <p className={DS.muted}>{t('household.subtitle')}</p>
                 </div>
                 <div className="mt-6"><UpgradePrompt requiredPlan="PREMIUM" layout="card" /></div>
             </div>
@@ -51,11 +55,11 @@ const HouseholdPage = () => {
 
                 <div className={`flex items-center justify-between ${animations.fadeInUp}`}>
                     <div>
-                        <h1 className={DS.heading1}>Đồ dùng gia đình</h1>
-                        <p className={DS.muted}>Theo dõi và đánh giá sản phẩm</p>
+                        <h1 className={DS.heading1}>{t('household.title')}</h1>
+                        <p className={DS.muted}>{t('household.subtitle')}</p>
                     </div>
                     <Button leftIcon={<Plus size={16} />} onClick={() => { setEditing(null); setModalOpen(true) }}>
-                        Thêm mới
+                        {t('household.add')}
                     </Button>
                 </div>
 
@@ -64,7 +68,7 @@ const HouseholdPage = () => {
                     <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200">
                         <span className="text-amber-600">⏰</span>
                         <p className="text-sm text-amber-700">
-                            <strong>{expiringCount} sản phẩm</strong> sắp hết hạn hoặc đã hết hạn.
+                            <strong>{t('household.expiring', { n: expiringCount })}</strong>{t('household.expiringRest')}
                         </p>
                     </div>
                 )}
@@ -72,13 +76,13 @@ const HouseholdPage = () => {
                 {/* Tabs */}
                 <div className="flex gap-1 p-1 bg-surface-muted rounded-xl">
                     {[
-                        { key: 'ITEMS' as const, label: '📦 Đồ dùng', icon: Package },
-                        { key: 'TOP_RATED' as const, label: '⭐ Đánh giá cao', icon: Star },
-                    ].map(t => (
-                        <button key={t.key} onClick={() => setTab(t.key)}
+                        { key: 'ITEMS' as const, label: t('household.tabItems'), icon: Package },
+                        { key: 'TOP_RATED' as const, label: t('household.tabTop'), icon: Star },
+                    ].map(tb => (
+                        <button key={tb.key} onClick={() => setTab(tb.key)}
                             className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all
-                            ${tab === t.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-secondary'}`}>
-                            {t.label}
+                            ${tab === tb.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-secondary'}`}>
+                            {tb.label}
                         </button>
                     ))}
                 </div>
@@ -93,13 +97,13 @@ const HouseholdPage = () => {
                                 <button onClick={() => setStatus(undefined)}
                                     className={`px-2 py-1 rounded-md transition-colors
                                     ${!statusFilter ? 'bg-white shadow-sm text-text-primary' : 'text-text-muted'}`}>
-                                    Tất cả
+                                    {t('household.all')}
                                 </button>
                                 {(Object.keys(ITEM_STATUS_CONFIG) as ItemStatus[]).map(s => (
                                     <button key={s} onClick={() => setStatus(s === statusFilter ? undefined : s)}
                                         className={`px-2 py-1 rounded-md transition-colors
                                         ${statusFilter === s ? 'bg-white shadow-sm text-text-primary' : 'text-text-muted'}`}>
-                                        {ITEM_STATUS_CONFIG[s].label}
+                                        {t(`itemStatus.${s}`)}
                                     </button>
                                 ))}
                             </div>
@@ -115,7 +119,7 @@ const HouseholdPage = () => {
                                                     ? 'bg-primary-50 border-primary-300 text-primary-700'
                                                     : 'bg-surface border-surface-border text-text-muted'
                                                 }`}>
-                                            {cfg.emoji} {cfg.label}
+                                            {cfg.emoji} {t(`itemCategories.${cat}`)}
                                         </button>
                                     )
                                 })}
@@ -130,14 +134,14 @@ const HouseholdPage = () => {
 
                         {!isLoading && items.length === 0 && (
                             <div className={`${DS.card} text-center py-12`}>
-                                <p className="text-4xl mb-3">📦</p>
-                                <p className={DS.heading3}>Chưa có đồ dùng nào</p>
+                                <Sticker name="empty" size="lg" className="mx-auto mb-3" />
+                                <p className={DS.heading3}>{t('household.empty')}</p>
                                 <p className={`${DS.muted} mt-2 mb-4`}>
-                                    Thêm sản phẩm để theo dõi hạn sử dụng
+                                    {t('household.emptyDesc')}
                                 </p>
                                 <Button leftIcon={<Plus size={16} />}
                                     onClick={() => setModalOpen(true)}>
-                                    Thêm đồ dùng đầu tiên
+                                    {t('household.addFirst')}
                                 </Button>
                             </div>
                         )}
@@ -163,10 +167,10 @@ const HouseholdPage = () => {
                         {loadingTop && <Skeleton className="h-64 rounded-xl" />}
                         {!loadingTop && (!topRated || topRated.length === 0) && (
                             <div className={`${DS.card} text-center py-10`}>
-                                <p className="text-3xl mb-2">⭐</p>
-                                <p className={DS.heading3}>Chưa có đánh giá nào</p>
+                                <Sticker name="trophy" size="lg" className="mx-auto mb-2" />
+                                <p className={DS.heading3}>{t('household.noReviews')}</p>
                                 <p className={`${DS.muted} mt-1`}>
-                                    Dùng xong sản phẩm → đánh giá → xem top ở đây
+                                    {t('household.noReviewsDesc')}
                                 </p>
                             </div>
                         )}
@@ -189,6 +193,7 @@ const HouseholdPage = () => {
 
                 {/* FAB mobile */}
                 <button onClick={() => { setEditing(null); setModalOpen(true) }}
+                    aria-label={t('household.addAria')}
                     className="fixed bottom-20 right-4 z-40 md:hidden w-14 h-14 rounded-full bg-primary-500 text-white flex items-center justify-center shadow-lg hover:bg-primary-600 active:scale-95 transition-all">
                     <Plus size={24} />
                 </button>

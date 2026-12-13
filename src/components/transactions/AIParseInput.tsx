@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Sparkles, Loader2, X, ChevronDown, ChevronUp } from 'lucide-react'
+import { Sparkles, Loader2, X } from 'lucide-react'
 import { aiService, type AIParseResult } from '@/services/aiService'
 import { DS } from '@/lib/design-system'
 import { usePlan } from '@/hooks/usePlan'
+import { useT } from '@/i18n'
 
 interface AIParseInputProps {
     onParsed: (result: AIParseResult) => void
@@ -14,10 +15,9 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
     const [error, setError] = useState<string | null>(null)
     const { isPlus } = usePlan()
     const [cooldown, setCooldown] = useState(false)
+    const t = useT()
 
     if (!isPlus) return null
-
-    const hasKey = !!localStorage.getItem('gemini_api_key')
 
     const handleParse = async () => {
         if (!text.trim() || cooldown) return
@@ -34,10 +34,10 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
                 onParsed(result)
                 setText('')
             } else {
-                setError(result.errorMessage ?? 'Không thể phân tích')
+                setError(result.errorMessage ?? t('aiParse.failed'))
             }
         } catch (e: unknown) {
-            setError(e instanceof Error ? e.message : 'Lỗi không xác định')
+            setError(e instanceof Error ? e.message : t('toast.error'))
         } finally {
             setLoading(false)
         }
@@ -48,25 +48,20 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
             {/* Header */}
             <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-600">
                 <Sparkles size={13} />
-                <span>AI Parse</span>
-                {!hasKey && (
-                    <span className="ml-auto text-amber-600 font-normal">
-                        Chưa có API key — vào Settings → AI
-                    </span>
-                )}
+                <span>{t('aiParse.title')}</span>
             </div>
 
             {/* Textarea thay vì input — tự giãn theo nội dung */}
             <textarea
                 value={text}
                 onChange={e => setText(e.target.value)}
-                placeholder={`Nhập giao dịch bằng tiếng Việt:\nVD: ăn sáng 45k, đổ xăng 150k...`}
+                placeholder={t('aiParse.placeholder')}
                 className={`
                     ${DS.inputBase}
                     resize-none min-h-[72px] leading-relaxed
                     text-sm
                 `}
-                disabled={!hasKey || loading}
+                disabled={loading}
                 // Ctrl+Enter để parse thay vì Enter (Enter = xuống dòng)
                 onKeyDown={e => {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -79,12 +74,12 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
 
             <div className="flex items-center justify-between">
                 <span className="text-xs text-text-muted">
-                    Ctrl+Enter để parse nhanh
+                    {t('aiParse.hint')}
                 </span>
                 <button
                     type="button"
                     onClick={handleParse}
-                    disabled={!text.trim() || !hasKey || loading || cooldown}
+                    disabled={!text.trim() || loading || cooldown}
                     className="
                         px-3 py-1.5 rounded-lg bg-primary-500 text-white text-xs font-medium
                         disabled:opacity-40 hover:bg-primary-600 transition-colors
@@ -95,7 +90,7 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
                         ? <Loader2 size={12} className="animate-spin" />
                         : <Sparkles size={12} />
                     }
-                    {cooldown ? 'Đợi...' : 'Parse'}
+                    {cooldown ? t('aiParse.wait') : t('aiParse.submit')}
                 </button>
             </div>
 

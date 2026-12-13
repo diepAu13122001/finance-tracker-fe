@@ -8,6 +8,7 @@ import type { FilterType, TransactionType } from '@/types/transaction'
 import { exportService } from '@/services/exportService'
 import { notify } from '@/lib/toast'
 import { ExportModal } from '@/components/transactions/ExportModal'
+import { useT } from '@/i18n'
 
 // ─── Export Date Range Modal ──────────────────────────────────────────────────
 interface ExportParams {
@@ -30,6 +31,7 @@ const ExpensesPage = () => {
     const [isExportOpen, setIsExportOpen] = useState(false)
     const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
     const [isExporting, setIsExporting] = useState(false)
+    const t = useT()
 
     // ── Search state với debounce ──────────────────────────────────────────────
     const [searchInput, setSearchInput] = useState('')   // giá trị đang gõ
@@ -66,14 +68,14 @@ const ExpensesPage = () => {
         try {
             if (format === 'pdf') {
                 await exportService.downloadPdf(year, month)
-                notify.success('Xuất PDF thành công')
+                notify.success(t('exportModal.success', { format: 'PDF' }))
             } else {
                 await exportService.downloadExcel(year, month)
-                notify.success('Xuất Excel thành công')
+                notify.success(t('exportModal.success', { format: 'Excel' }))
             }
             setIsExportOpen(false)
         } catch {
-            notify.error('Xuất thất bại, thử lại sau')
+            notify.error(t('exportModal.failed'))
         } finally {
             setIsExporting(false)
         }
@@ -85,8 +87,8 @@ const ExpensesPage = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className={DS.heading1}>Giao dịch</h1>
-                    <p className={DS.muted}>Lịch sử thu chi của bạn</p>
+                    <h1 className={DS.heading1}>{t('expensesPage.title')}</h1>
+                    <p className={DS.muted}>{t('expensesPage.subtitle')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="hidden md:block">
@@ -94,7 +96,7 @@ const ExpensesPage = () => {
                             leftIcon={<Plus size={16} />}
                             onClick={() => setIsModalOpen(true)}
                         >
-                            Thêm mới
+                            {t('expensesPage.add')}
                         </Button>
                     </div>
 
@@ -104,7 +106,7 @@ const ExpensesPage = () => {
                         leftIcon={<Download size={16} />}
                         onClick={() => setIsExportOpen(true)}
                     >
-                        Xuất
+                        {t('expensesPage.export')}
                     </Button>
                 </div>
             </div>
@@ -126,7 +128,8 @@ const ExpensesPage = () => {
                     type="text"
                     value={searchInput}
                     onChange={e => setSearchInput(e.target.value)}
-                    placeholder="Tìm theo ghi chú hoặc tên ví..."
+                    placeholder={t('expensesPage.search')}
+                    aria-label={t('expensesPage.search')}
                     className={`${DS.inputBase} pl-9 pr-9`}
                 />
                 {/* Nút xóa search */}
@@ -134,7 +137,7 @@ const ExpensesPage = () => {
                     <button
                         onClick={() => { setSearchInput(''); setSearchQuery('') }}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors"
-                        aria-label="Xóa tìm kiếm"
+                        aria-label={t('categoriesPage.clearSearch')}
                     >
                         <X size={14} />
                     </button>
@@ -144,7 +147,7 @@ const ExpensesPage = () => {
             {/* Hiển thị badge khi đang search */}
             {searchQuery && (
                 <div className="flex items-center gap-2">
-                    <span className="text-xs text-text-muted">Kết quả cho:</span>
+                    <span className="text-xs text-text-muted">{t('expensesPage.resultsFor')}</span>
                     <span className="
                         inline-flex items-center gap-1 px-2.5 py-1 rounded-full
                         bg-primary-50 text-primary-700 text-xs font-medium
@@ -153,6 +156,7 @@ const ExpensesPage = () => {
                         <button
                             onClick={() => { setSearchInput(''); setSearchQuery('') }}
                             className="ml-0.5 hover:text-primary-900"
+                            aria-label={t('categoriesPage.clearSearch')}
                         >
                             <X size={11} />
                         </button>
@@ -178,7 +182,7 @@ const ExpensesPage = () => {
                     shadow-lg shadow-primary-200
                     hover:bg-primary-600 active:scale-95 transition-all
                 "
-                aria-label="Thêm giao dịch"
+                aria-label={t('walletDrawer.addTx')}
             >
                 <Plus size={24} />
             </button>

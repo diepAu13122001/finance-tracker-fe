@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useActiveWallets } from '@/hooks/useWallets'
 import { formatVND } from '@/utils/format'
 import { usePlan } from '@/hooks/usePlan'
+import { useT } from '@/i18n'
 
 const WARN_THRESHOLD = 50   // vàng
 const DANGER_THRESHOLD = 80 // đỏ
@@ -11,6 +12,7 @@ const DANGER_THRESHOLD = 80 // đỏ
 export const CreditAlertBanner = () => {
     const [dismissed, setDismissed] = useState<Set<string>>(new Set())
     const navigate = useNavigate()
+    const t = useT()
     const { isPlus } = usePlan()
     const { data: wallets } = useActiveWallets(isPlus)
 
@@ -46,13 +48,11 @@ export const CreditAlertBanner = () => {
                         />
                         <div className="flex-1 min-w-0">
                             <p className={`text-sm font-semibold ${isDanger ? 'text-danger-600' : 'text-amber-700'}`}>
-                                {isDanger ? '🚨' : '⚠️'} {card.name}
-                                {' '}—{' '}
-                                <span className="font-bold">{card.progressPercent.toFixed(0)}%</span> hạn mức
+                                {isDanger ? '🚨' : '⚠️'} {t('creditAlert.title', { name: card.name, p: card.progressPercent.toFixed(0) })}
                             </p>
                             <p className={`text-xs mt-0.5 ${isDanger ? 'text-danger-600' : 'text-amber-600'}`}>
-                                Đã dùng {formatVND(card.currentAmount)} / {formatVND(card.creditLimit!)}
-                                {card.billingDate && ` · Đáo hạn ngày ${card.billingDate}`}
+                                {t('creditAlert.used', { used: formatVND(card.currentAmount), limit: formatVND(card.creditLimit!) })}
+                                {card.billingDate && t('creditAlert.due', { day: card.billingDate })}
                             </p>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
@@ -61,10 +61,11 @@ export const CreditAlertBanner = () => {
                                 className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md transition-colors
                                     ${isDanger ? 'text-danger-600 hover:bg-danger-100' : 'text-amber-600 hover:bg-amber-100'}`}
                             >
-                                Chi tiết <ArrowRight size={12} />
+                                {t('common.details')} <ArrowRight size={12} />
                             </button>
                             <button
                                 onClick={() => setDismissed(prev => new Set(prev).add(card.id))}
+                                aria-label={t('common.dismiss')}
                                 className="p-1 rounded-md text-text-muted hover:bg-surface-border transition-colors"
                             >
                                 <X size={14} />

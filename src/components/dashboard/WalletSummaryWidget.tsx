@@ -7,6 +7,7 @@ import { formatVND } from '@/utils/format'
 import { Skeleton } from '@/components/shared/Skeleton'
 import { useActiveWallets } from '@/hooks/useWallets'
 import { WALLET_TYPE_CONFIG } from '@/types/wallet'
+import { useT } from '@/i18n'
 
 const toPascalCase = (s: string) =>
     s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')
@@ -14,6 +15,7 @@ const toPascalCase = (s: string) =>
 export const WalletSummaryWidget = () => {
     const navigate = useNavigate()
     const { isPlus } = usePlan()
+    const t = useT()
     const { data: wallets, isLoading } = useActiveWallets(isPlus)
 
     if (!isPlus) return null  // Free user không fetch
@@ -34,13 +36,13 @@ export const WalletSummaryWidget = () => {
             <div className={`${DS.card} flex items-center justify-between`}>
                 <div className="flex items-center gap-2">
                     <Wallet size={18} className="text-text-muted" />
-                    <span className="text-sm text-text-muted">Chưa có nguồn tiền nào</span>
+                    <span className="text-sm text-text-muted">{t('walletWidget.empty')}</span>
                 </div>
                 <button
                     onClick={() => navigate('/wallets')}
                     className="text-sm text-primary-600 flex items-center gap-1"
                 >
-                    <Plus size={14} /> Thêm
+                    <Plus size={14} /> {t('common.add')}
                 </button>
             </div>
         )
@@ -58,11 +60,11 @@ export const WalletSummaryWidget = () => {
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <Wallet size={18} className="text-primary-600" />
-                    <span className={DS.heading3}>Nguồn tiền</span>
+                    <span className={DS.heading3}>{t('walletWidget.title')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="text-right">
-                        <div className="text-xs text-text-muted">Tài sản ròng</div>
+                        <div className="text-xs text-text-muted">{t('walletWidget.netWorth')}</div>
                         <div className={`text-sm font-bold ${totalAssets >= 0 ? 'text-success-600' : 'text-danger-600'}`}>
                             {formatVND(Math.abs(totalAssets))}
                         </div>
@@ -76,8 +78,8 @@ export const WalletSummaryWidget = () => {
                 </div>
             </div>
 
-            {/* Wallet cards — horizontal scroll */}
-            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            {/* Wallet cards — lưới tự xuống dòng (không cuộn ngang, không bị cắt mép) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {wallets.map(wallet => {
                     const config = WALLET_TYPE_CONFIG[wallet.type]
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -88,9 +90,9 @@ export const WalletSummaryWidget = () => {
                             key={wallet.id}
                             onClick={() => navigate('/wallets')}
                             className="
-                                flex-shrink-0 w-32 rounded-xl p-3
+                                min-w-0 rounded-2xl p-3
                                 border border-surface-border cursor-pointer
-                                hover:border-primary-200 hover:shadow-sm transition-all
+                                hover:bg-surface-muted transition-colors
                             "
                             style={{ borderLeftColor: wallet.color, borderLeftWidth: 3 }}
                         >
@@ -121,7 +123,7 @@ export const WalletSummaryWidget = () => {
                             )}
                             {wallet.type === 'DEBT' && (
                                 <div className="text-xs font-bold text-danger-600">
-                                    Nợ: {formatVND(wallet.currentAmount)}
+                                    {t('walletWidget.debt', { amount: formatVND(wallet.currentAmount) })}
                                 </div>
                             )}
                         </div>
@@ -132,14 +134,14 @@ export const WalletSummaryWidget = () => {
                 <button
                     onClick={() => navigate('/wallets')}
                     className="
-                        flex-shrink-0 w-20 rounded-xl border border-dashed border-surface-border
+                        min-h-20 rounded-2xl border border-dashed border-surface-border
                         flex flex-col items-center justify-center gap-1
-                        text-text-muted hover:text-primary-600 hover:border-primary-300
+                        text-text-muted hover:text-primary-600 hover:border-primary-500
                         transition-all
                     "
                 >
                     <Plus size={18} />
-                    <span className="text-xs">Thêm ví</span>
+                    <span className="text-xs">{t('walletWidget.addWallet')}</span>
                 </button>
             </div>
         </div>

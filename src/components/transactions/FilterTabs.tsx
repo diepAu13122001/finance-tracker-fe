@@ -1,5 +1,6 @@
 import { DS } from '@/lib/design-system'
 import type { FilterType } from '@/services/transactionService'
+import { useT, type MessageKey } from '@/i18n'
 
 interface FilterTabsProps {
     active: FilterType
@@ -12,36 +13,38 @@ interface FilterTabsProps {
     }
 }
 
-const TABS: { key: FilterType; label: string; activeClass: string }[] = [
+const TABS: { key: FilterType; label: MessageKey; activeClass: string }[] = [
     {
         key: 'ALL',
-        label: 'Tất cả',
+        label: 'filter.all',
         activeClass: 'bg-white text-text-primary shadow-sm',
     },
     {
         key: 'INCOME',
-        label: '↑ Thu nhập',
+        label: 'filter.income',
         activeClass: 'bg-success-500 text-white shadow-sm',
     },
     {
         key: 'EXPENSE',
-        label: '↓ Chi tiêu',
+        label: 'filter.expense',
         activeClass: 'bg-danger-500 text-white shadow-sm',
     },
 
     { 
         key: 'TRANSFER', 
-        label: '⇄ Chuyển', 
+        label: 'filter.transfer',
         activeClass: 'bg-amber-400 text-white shadow-sm' 
     },
 ]
 
-export const FilterTabs = ({ active, onChange, counts }: FilterTabsProps) => (
-    <div className="flex p-1 bg-surface-muted rounded-lg w-fit gap-1">
+export const FilterTabs = ({ active, onChange, counts }: FilterTabsProps) => {
+    const t = useT()
+    return (
+    <div className="grid grid-cols-4 w-full sm:flex sm:w-fit p-1 bg-text-primary/5 rounded-full gap-1">
         {TABS.map(tab => (
             <button
                 className={`
-                    px-3 py-1.5 rounded-md text-sm font-medium
+                    px-1 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap
                     transition-all duration-200  
                     ${active === tab.key
                         ? tab.activeClass
@@ -51,7 +54,7 @@ export const FilterTabs = ({ active, onChange, counts }: FilterTabsProps) => (
                 key={tab.key}
                 onClick={() => onChange(tab.key)}
             >
-                {tab.label}
+                {t(tab.label)}
 
                 {/* Badge số lượng */}
                 {counts && (
@@ -73,4 +76,5 @@ export const FilterTabs = ({ active, onChange, counts }: FilterTabsProps) => (
             </button>
         ))}
     </div>
-)
+    )
+}

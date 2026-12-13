@@ -27,6 +27,7 @@ const invalidateAll = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ["chart"] });
   queryClient.invalidateQueries({ queryKey: ["categories"] });
   queryClient.invalidateQueries({ queryKey: ["wallets"] });
+  queryClient.invalidateQueries({ queryKey: ["goals"] }); // tiến độ mục tiêu tính từ giao dịch
 };
 
 // ─── Queries ──────────────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ import { notify } from "@/lib/toast";
 import { getApiErrorMessage } from "@/utils/errorUtils";
 import type { TopSpendingParams } from "@/services/categoryService";
 import type { TransactionType } from "@/types/transaction";
+import { translate } from '@/i18n';
 
 // ── Cache keys ─────────────────────────────────────────────
 // Pattern hierarchy: invalidate ['categories'] sẽ clear cả ['categories', 'EXPENSE']
@@ -45,7 +46,7 @@ export const useCreateCategory = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ["chart"] });
-      notify.success(`Đã tạo danh mục "${data.name}"`);
+      notify.success(translate('notice.categoryCreated', { name: data.name }));
     },
 
     onError: (err: unknown) => {
@@ -67,7 +68,7 @@ export const useUpdateCategory = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ["chart"] });
-      notify.success(`Đã cập nhật "${data.name}"`);
+      notify.success(translate('ui.updatedName', { name: data.name }));
     },
 
     onError: (err: unknown) => {
@@ -89,7 +90,7 @@ export const useDeleteCategory = () => {
       queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["chart"] });
-      notify.success("Đã xóa danh mục");
+      notify.success(translate('notice.categoryDeleted'));
     },
 
     onError: (err: unknown) => {
@@ -98,10 +99,11 @@ export const useDeleteCategory = () => {
   });
 };
 
-export const useTopSpending = (params: TopSpendingParams = {}) => {
+export const useTopSpending = (params: TopSpendingParams = {}, enabled = true) => {
   return useQuery({
     queryKey: ["categories", "top-spending", params],
     queryFn: () => categoryService.getTopSpending(params),
+    enabled,
     staleTime: 2 * 60 * 1000,
   });
 };

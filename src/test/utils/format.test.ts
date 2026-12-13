@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   formatVND,
   formatShortVND,
+  formatCompactVND,
   parseVNDInput,
   parseSmartVNDInput,
   formatRelativeDateVI,
@@ -39,6 +40,17 @@ describe("formatShortVND", () => {
 
   it("format hàng tỷ thành B", () => {
     expect(formatShortVND(1500000000)).toBe("1.5B");
+  });
+});
+
+describe("formatCompactVND", () => {
+  it("rút gọn theo triệu/tỷ với dấu phẩy thập phân", () => {
+    expect(formatCompactVND(17_500_000)).toBe("17,5tr");
+    expect(formatCompactVND(16_000_000)).toBe("16tr");
+    expect(formatCompactVND(1_200_000_000)).toBe("1,2 tỷ");
+    expect(formatCompactVND(215_000)).toBe("215k");
+    expect(formatCompactVND(500)).toBe("500đ");
+    expect(formatCompactVND(-2_300_000)).toBe("-2,3tr");
   });
 });
 

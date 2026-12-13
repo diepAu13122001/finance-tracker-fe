@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   resolve: {
     alias: {
@@ -19,6 +19,6 @@ export default defineConfig({
     watch: {
       usePolling: true,
     },
-    open: true,
+    open: mode !== "mock", // dev:mock dùng cho kiểm thử tự động, không tự mở trình duyệt
   },
-});
+}));

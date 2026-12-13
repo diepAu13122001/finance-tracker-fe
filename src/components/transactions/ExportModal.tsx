@@ -4,6 +4,7 @@ import { Button } from '@/components/shared/Button'
 import { exportService } from '@/services/exportService'
 import { notify } from '@/lib/toast'
 import { getErrorMessage, getErrorCode } from '@/utils/errorUtils'
+import { useT, type MessageKey } from '@/i18n'
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -38,6 +39,7 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
     const [format, setFormat] = useState<'excel' | 'pdf'>('excel')
     const [isLoading, setIsLoading] = useState(false)
     const [serverError, setServerError] = useState<string | null>(null)
+    const t = useT()
 
     if (!isOpen) return null
 
@@ -54,15 +56,15 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
 
             if (format === 'pdf') {
                 await exportService.downloadPdf(year, m)
-                notify.success('Xuất PDF thành công')
+                notify.success(t('exportModal.success', { format: 'PDF' }))
             } else {
                 await exportService.downloadExcel(year, m)
-                notify.success('Xuất Excel thành công')
+                notify.success(t('exportModal.success', { format: 'Excel' }))
             }
             onClose()
         } catch (error: unknown) {
             const code = getErrorCode(error)
-            const message = getErrorMessage(error, 'Có lỗi xảy ra, vui lòng thử lại')
+            const message = getErrorMessage(error, t('toast.error'))
             setServerError(message)
         } finally {
             setIsLoading(false)
@@ -87,7 +89,7 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
         >
             <div className={`${DS.card} w-full max-w-sm flex flex-col gap-4`}>
 
-                <h3 className={DS.heading2}>Xuất báo cáo</h3>
+                <h3 className={DS.heading2}>{t('exportModal.title')}</h3>
 
                 {serverError && (
                     <div className="bg-danger-50 border border-danger-500 rounded-lg px-4 py-3 mb-4">
@@ -97,7 +99,7 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
 
                 {/* ── Chọn năm ──────────────────────────────────────────────────── */}
                 <div className="flex flex-col gap-1.5">
-                    <label className={DS.label}>Năm</label>
+                    <label className={DS.label}>{t('exportModal.year')}</label>
                     <select
                         value={year}
                         onChange={e => handleYearChange(Number(e.target.value))}
@@ -112,25 +114,25 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
 
                 {/* ── Chọn tháng ────────────────────────────────────────────────── */}
                 <div className="flex flex-col gap-1.5">
-                    <label className={DS.label}>Tháng</label>
+                    <label className={DS.label}>{t('exportModal.month')}</label>
                     <select
                         value={month}
                         onChange={e => setMonth(e.target.value === '' ? '' : Number(e.target.value))}
                         className={DS.inputBase}
                     >
-                        <option value="">— Cả năm —</option>
+                        <option value="">{t('exportModal.wholeYear')}</option>
                         {Array.from({ length: 12 }, (_, i) => i + 1).map(m => {
                             // Disable các tháng tương lai (chỉ khi đang chọn năm hiện tại)
                             const disabled = year === CURRENT_YEAR && m > CURRENT_MONTH
                             return (
                                 <option key={m} value={m} disabled={disabled}>
-                                    Tháng {m}{disabled ? ' (chưa đến)' : ''}
+                                    {t(`monthNames.m${m}` as MessageKey)}{disabled ? t('exportModal.future') : ''}
                                 </option>
                             )
                         })}
                     </select>
                     <p className={DS.muted}>
-                        Bỏ trống để xuất cả năm {year}
+                        {t('exportModal.wholeYearHelp', { year })}
                     </p>
                 </div>
 
@@ -139,18 +141,18 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
                     <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200">
                         <span className="text-amber-500 mt-0.5">⚠</span>
                         <p className="text-sm text-amber-700">
-                            Kỳ này chưa đến. Vui lòng chọn tháng/năm hiện tại hoặc trước đó.
+                            {t('exportModal.futureWarn')}
                         </p>
                     </div>
                 )}
 
                 {/* ── Chọn định dạng ────────────────────────────────────────────── */}
                 <div className="flex flex-col gap-1.5">
-                    <label className={DS.label}>Định dạng</label>
+                    <label className={DS.label}>{t('exportModal.format')}</label>
                     <div className="grid grid-cols-2 gap-2 p-1 bg-surface-muted rounded-lg">
                         {([
-                            { key: 'excel' as const, label: '📊 Excel (.xlsx)', desc: 'Chỉnh sửa, lọc dữ liệu' },
-                            { key: 'pdf' as const, label: '📄 PDF', desc: 'In ấn, gửi email' },
+                            { key: 'excel' as const, label: '📊 Excel (.xlsx)', desc: t('exportModal.excelDesc') },
+                            { key: 'pdf' as const, label: '📄 PDF', desc: t('exportModal.pdfDesc') },
                         ]).map(f => (
                             <button
                                 key={f.key}
@@ -174,7 +176,7 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
                 {/* ── Buttons ───────────────────────────────────────────────────── */}
                 <div className="flex gap-2 mt-1">
                     <Button variant="ghost" onClick={onClose} className="flex-1">
-                        Hủy
+                        {t('ui.cancel')}
                     </Button>
                     <Button
                         onClick={handleExport}
@@ -182,7 +184,7 @@ export const ExportModal = ({ isOpen, onClose }: ExportModalProps) => {
                         disabled={future}
                         className="flex-1"
                     >
-                        Xuất {format === 'excel' ? 'Excel' : 'PDF'}
+                        {t('exportModal.submit', { format: format === 'excel' ? 'Excel' : 'PDF' })}
                     </Button>
                 </div>
 

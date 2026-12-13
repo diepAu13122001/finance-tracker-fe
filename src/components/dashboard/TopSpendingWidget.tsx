@@ -6,7 +6,9 @@ import { DS } from '@/lib/design-system'
 import { useTopSpending } from '@/hooks/useCategories'
 import { Skeleton } from '@/components/shared/Skeleton'
 import { formatVND } from '@/utils/format'
+import { useT } from '@/i18n'
 import { usePlan } from '@/hooks/usePlan'
+import { Sticker } from '@/components/shared/Sticker'
 
 const toPascalCase = (s: string) =>
     s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')
@@ -17,8 +19,7 @@ export const TopSpendingWidget = () => {
     const navigate = useNavigate()
     const { isPlus } = usePlan()
     const [mode, setMode] = useState<PeriodMode>('month')
-
-    if (!isPlus) return null
+    const t = useT()
 
     const now = new Date()
     const params = (() => {
@@ -28,7 +29,10 @@ export const TopSpendingWidget = () => {
         return { year, limit: 3 }
     })()
 
-    const { data, isLoading } = useTopSpending(params)
+    // Gọi hook trước khi return sớm (luật hook của React); Free không gọi API
+    const { data, isLoading } = useTopSpending(params, isPlus)
+
+    if (!isPlus) return null
 
     if (isLoading) {
         return (
@@ -46,10 +50,11 @@ export const TopSpendingWidget = () => {
             <div className={DS.card}>
                 <div className="flex items-center gap-2 mb-2">
                     <TrendingDown size={18} className="text-danger-500" />
-                    <span className={DS.heading3}>Top chi tiêu</span>
+                    <span className={DS.heading3}>{t('topSpending.title')}</span>
                 </div>
-                <p className={`${DS.muted} text-center py-4`}>
-                    Chưa có giao dịch nào trong kỳ này
+                <Sticker name="sleeping" size="md" className="mx-auto mt-2" />
+                <p className={`${DS.muted} text-center pb-4 pt-2`}>
+                    {t('topSpending.empty')}
                 </p>
             </div>
         )
@@ -60,14 +65,14 @@ export const TopSpendingWidget = () => {
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <TrendingDown size={18} className="text-danger-500" />
-                    <span className={DS.heading3}>Top chi tiêu</span>
+                    <span className={DS.heading3}>{t('topSpending.title')}</span>
                 </div>
 
                 <div className="flex p-0.5 bg-surface-muted rounded-md text-xs">
                     {([
-                        { key: 'month' as const, label: 'Tháng' },
-                        { key: 'quarter' as const, label: 'Quý' },
-                        { key: 'year' as const, label: 'Năm' },
+                        { key: 'month' as const, label: t('period.month') },
+                        { key: 'quarter' as const, label: t('period.quarter') },
+                        { key: 'year' as const, label: t('period.year') },
                     ]).map(tab => (
                         <button key={tab.key} onClick={() => setMode(tab.key)}
                             className={`px-2 py-1 rounded transition-colors ${mode === tab.key
@@ -108,26 +113,26 @@ export const TopSpendingWidget = () => {
                                     </span>
                                     {item.overBudget && (
                                         <span className="text-xs px-1 py-0 rounded bg-danger-100 text-danger-700 font-bold">
-                                            Vượt
+                                            {t('topSpending.over')}
                                         </span>
                                     )}
                                 </div>
                                 <div className="text-xs text-text-muted">
-                                    {item.transactionCount} giao dịch
+                                    {t('topSpending.txCount', { n: item.transactionCount })}
                                     {hasBudget && item.budgetProgressPercent !== null && (
                                         <span className={`ml-1 font-medium ${item.overBudget ? 'text-danger-600' : 'text-text-secondary'
                                             }`}>
-                                            · {item.budgetProgressPercent.toFixed(0)}% ngân sách
+                                            {t('topSpending.budgetPct', { p: item.budgetProgressPercent.toFixed(0) })}
                                         </span>
                                     )}
                                 </div>
                                 {/* Hiển thị effective budget nếu có rollover */}
                                 {hasBudget && item.rolloverAmount !== null && item.rolloverAmount !== 0 && (
                                     <div className="text-xs text-text-muted mt-0.5">
-                                        Ngân sách kỳ: {formatVND(item.effectiveBudget!)}
+                                        {t('topSpending.periodBudget', { amount: formatVND(item.effectiveBudget!) })}
                                         {item.rolloverAmount! > 0
-                                            ? <span className="text-success-600 ml-1">(+{formatVND(item.rolloverAmount!)} dư)</span>
-                                            : <span className="text-danger-600 ml-1">({formatVND(item.rolloverAmount!)} lố)</span>
+                                            ? <span className="text-success-600 ml-1">{t('topSpending.rolloverPlus', { amount: formatVND(item.rolloverAmount!) })}</span>
+                                            : <span className="text-danger-600 ml-1">{t('topSpending.rolloverMinus', { amount: formatVND(item.rolloverAmount!) })}</span>
                                         }
                                     </div>
                                 )}

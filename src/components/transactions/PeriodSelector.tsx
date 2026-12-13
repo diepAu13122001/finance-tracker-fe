@@ -1,5 +1,6 @@
 import { DS } from '@/lib/design-system'
 import type { SummaryParams } from '@/services/transactionService'
+import { useT } from '@/i18n'
 
 interface PeriodSelectorProps {
     params: SummaryParams
@@ -8,26 +9,14 @@ interface PeriodSelectorProps {
 
 const CURRENT_YEAR = new Date().getFullYear()
 const YEARS = [CURRENT_YEAR, CURRENT_YEAR - 1, CURRENT_YEAR - 2]
-const MONTHS = [
-    { value: 1, label: 'Tháng 1' },
-    { value: 2, label: 'Tháng 2' },
-    { value: 3, label: 'Tháng 3' },
-    { value: 4, label: 'Tháng 4' },
-    { value: 5, label: 'Tháng 5' },
-    { value: 6, label: 'Tháng 6' },
-    { value: 7, label: 'Tháng 7' },
-    { value: 8, label: 'Tháng 8' },
-    { value: 9, label: 'Tháng 9' },
-    { value: 10, label: 'Tháng 10' },
-    { value: 11, label: 'Tháng 11' },
-    { value: 12, label: 'Tháng 12' },
-]
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 type ViewMode = 'month' | 'quarter' | 'year'
 
 export const PeriodSelector = ({ params, onChange }: PeriodSelectorProps) => {
     const currentYear = new Date().getFullYear()
     const currentMonth = new Date().getMonth() + 1
+    const t = useT()
 
     // Xác định mode hiện tại
     const mode: ViewMode = params.quarter
@@ -44,9 +33,9 @@ export const PeriodSelector = ({ params, onChange }: PeriodSelectorProps) => {
             {/* Tab chọn mode */}
             <div className="flex p-1 bg-surface-muted rounded-lg">
                 {([
-                    { key: 'month', label: 'Tháng' },
-                    { key: 'quarter', label: 'Quý' },
-                    { key: 'year', label: 'Năm' },
+                    { key: 'month', label: t('period.month') },
+                    { key: 'quarter', label: t('period.quarter') },
+                    { key: 'year', label: t('period.year') },
                 ] as { key: ViewMode; label: string }[]).map(tab => (
                     <button
                         key={tab.key}
@@ -77,7 +66,7 @@ export const PeriodSelector = ({ params, onChange }: PeriodSelectorProps) => {
             <select
                 value={selectedYear}
                 onChange={e => onChange({ ...params, year: Number(e.target.value) })}
-                className={DS.inputBase + ' w-28'}
+                className={DS.selectBase + ' w-28'}
             >
                 {YEARS.map(y => (
                     <option key={y} value={y}>{y}</option>
@@ -89,10 +78,10 @@ export const PeriodSelector = ({ params, onChange }: PeriodSelectorProps) => {
                 <select
                     value={params.month ?? currentMonth}
                     onChange={e => onChange({ year: selectedYear, month: Number(e.target.value) })}
-                    className={DS.inputBase + ' w-28'}
+                    className={DS.selectBase + ' w-28'}
                 >
                     {MONTHS.map(m => (
-                        <option key={m.value} value={m.value}>{m.label}</option>
+                        <option key={m} value={m}>{t('period.monthN', { n: m })}</option>
                     ))}
                 </select>
             )}
@@ -102,10 +91,10 @@ export const PeriodSelector = ({ params, onChange }: PeriodSelectorProps) => {
                 <select
                     value={params.quarter ?? 1}
                     onChange={e => onChange({ year: selectedYear, quarter: Number(e.target.value) })}
-                    className={DS.inputBase + ' w-24'}
+                    className={DS.selectBase + ' w-24'}
                 >
                     {[1, 2, 3, 4].map(q => (
-                        <option key={q} value={q}>Quý {q}</option>
+                        <option key={q} value={q}>{t('period.quarterN', { n: q })}</option>
                     ))}
                 </select>
             )}

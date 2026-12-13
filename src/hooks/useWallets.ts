@@ -4,6 +4,7 @@ import { transactionService } from "@/services/transactionService";
 import type { WalletRequest } from "@/types/wallet";
 import { notify } from "@/lib/toast";
 import { getApiErrorMessage } from "@/utils/errorUtils";
+import { translate } from '@/i18n';
 
 export const WALLET_KEYS = {
   all: ["wallets"] as const,
@@ -70,7 +71,7 @@ export const useCreateWallet = () => {
     mutationFn: (req: WalletRequest) => walletService.create(req),
     onSuccess: (data) => {
       invalidateWallets(qc);
-      notify.success(`Đã tạo ví "${data.name}"`);
+      notify.success(translate('notice.walletCreated', { name: data.name }));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
@@ -83,7 +84,7 @@ export const useUpdateWallet = () => {
       walletService.update(id, request),
     onSuccess: (data) => {
       invalidateWallets(qc);
-      notify.success(`Đã cập nhật "${data.name}"`);
+      notify.success(translate('ui.updatedName', { name: data.name }));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
@@ -95,7 +96,7 @@ export const useCancelWallet = () => {
     mutationFn: (id: string) => walletService.cancel(id),
     onSuccess: (data) => {
       invalidateWallets(qc);
-      notify.success(`Đã đóng ví "${data.name}" — slot đã được giải phóng`);
+      notify.success(translate('notice.walletClosed', { name: data.name }));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
@@ -111,7 +112,7 @@ export const useReopenWallet = () => {
     mutationFn: (id: string) => walletService.reopen(id),
     onSuccess: (data) => {
       invalidateWallets(qc);
-      notify.success(`Đã mở lại ví "${data.name}"`);
+      notify.success(translate('notice.walletReopened', { name: data.name }));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
@@ -124,7 +125,7 @@ export const useDeleteWallet = () => {
     onSuccess: () => {
       invalidateWallets(qc);
       qc.invalidateQueries({ queryKey: ["transactions"] });
-      notify.success("Đã xóa ví");
+      notify.success(translate('notice.walletDeleted'));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });

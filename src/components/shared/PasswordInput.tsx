@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { DS } from '@/lib/design-system'
+import { translate } from '@/i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -79,7 +80,7 @@ export const PasswordInput = ({
                         transition-colors duration-150
                         focus:outline-none
                     "
-                    aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    aria-label={show ? translate('misc.hidePassword') : translate('misc.showPassword')}
                 >
                     {show ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>

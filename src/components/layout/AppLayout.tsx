@@ -4,20 +4,24 @@ import { TopBar } from './TopBar'
 import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { animations } from '@/lib/animations'
+import { useT, type MessageKey } from '@/i18n'
 
 // Pages không có trong BottomNav → hiện back button trên mobile
-const HIDDEN_PAGES: Record<string, string> = {
-    '/categories': 'Danh mục',
-    '/settings': 'Cài đặt',
-    '/expenses': 'Giao dịch',
-    '/pricing': 'Nâng cấp',
+const HIDDEN_PAGES: Record<string, MessageKey> = {
+    '/categories': 'nav.categories',
+    '/settings': 'nav.settings',
+    '/expenses': 'nav.transactions',
+    '/goals': 'nav.goals',
+    '/pricing': 'page.pricing',
 }
 
 export const AppLayout = () => {
     const location = useLocation()
     const navigate = useNavigate()
+    const t = useT()
 
-    const hiddenPageTitle = HIDDEN_PAGES[location.pathname]
+    const titleKey = HIDDEN_PAGES[location.pathname]
+    const hiddenPageTitle = titleKey ? t(titleKey) : ''
     const isHiddenPage = !!hiddenPageTitle
 
     return (
@@ -44,10 +48,10 @@ export const AppLayout = () => {
                                 text-primary-600 font-medium text-sm
                                 hover:text-primary-700 transition-colors
                             "
-                            aria-label="Về trang chính"
+                            aria-label={t('page.backHome')}
                         >
                             <ChevronLeft size={20} />
-                            <span>Home</span>
+                            <span>{t('nav.home')}</span>
                         </button>
                         <span className="flex-1 text-center font-semibold text-text-primary pr-12">
                             {hiddenPageTitle}
@@ -62,7 +66,7 @@ export const AppLayout = () => {
             <div className="flex flex-1 overflow-hidden">
 
                 {/* Sidebar — chỉ hiện trên md+ */}
-                <div className="hidden md:block">
+                <div className="hidden md:flex">
                     <Sidebar />
                 </div>
 

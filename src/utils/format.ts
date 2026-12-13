@@ -1,3 +1,4 @@
+import { intlLocale, translate, useLocale } from "@/i18n";
 // ─── Format tiền VND ──────────────────────────────────────────────────────────
 
 /**
@@ -28,6 +29,20 @@ export const formatShortVND = (amount: number): string => {
 };
 
 /**
+ * Format gọn kiểu Việt Nam cho thẻ/ô: 17500000 → "17,5tr" | 1200000000 → "1,2 tỷ" | 215000 → "215k"
+ */
+export const formatCompactVND = (amount: number): string => {
+  const sign = amount < 0 ? "-" : "";
+  const abs = Math.abs(amount);
+  const fmt = (n: number) =>
+    new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(n);
+  if (abs >= 1_000_000_000) return `${sign}${fmt(abs / 1_000_000_000)}${translate("misc.billion")}`;
+  if (abs >= 1_000_000) return `${sign}${fmt(abs / 1_000_000)}${translate("misc.million")}`;
+  if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)}k`;
+  return `${sign}${abs}đ`;
+};
+
+/**
  * Parse input của user: "45.000" hoặc "45000" → 45000
  * Người dùng có thể gõ có dấu chấm hoặc không
  */
@@ -41,7 +56,8 @@ export const parseVNDInput = (value: string): number => {
  */
 export const formatDateVI = (date: string | Date): string => {
   const d = typeof date === "string" ? new Date(date) : date;
-  return new Intl.DateTimeFormat("vi-VN").format(d);
+  // Định dạng ngày theo ngôn ngữ đang chọn (vi: 14/01/2026, en: 1/14/2026)
+  return new Intl.DateTimeFormat(intlLocale(useLocale.getState().locale)).format(d);
 };
 
 /**
@@ -58,8 +74,8 @@ export const formatRelativeDateVI = (dateStr: string): string => {
   const isToday = date.toDateString() === today.toDateString();
   const isYesterday = date.toDateString() === yesterday.toDateString();
 
-  if (isToday) return "Hôm nay";
-  if (isYesterday) return "Hôm qua";
+  if (isToday) return translate("common.today");
+  if (isYesterday) return translate("common.yesterday");
   return formatDateVI(dateStr);
 };
 

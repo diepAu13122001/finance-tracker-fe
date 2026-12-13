@@ -5,6 +5,7 @@ import { useDeleteCategory } from '@/hooks/useCategories'
 import { formatVND } from '@/utils/format'  // 👈 THÊM
 import type { CategoryResponse } from '@/types/category'
 import { useState } from 'react'
+import { useT } from '@/i18n'
 
 const toPascalCase = (str: string): string =>
     str.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('')
@@ -18,6 +19,7 @@ interface CategoryCardProps {
 export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) => {
     const [confirmDelete, setConfirmDelete] = useState(false)
     const deleteMutation = useDeleteCategory()
+    const t = useT()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const IconComponent = (Icons as any)[toPascalCase(category.icon)] || Icons.Tag
 
@@ -64,20 +66,20 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                     {/* Badge cảnh báo */}
                     {category.overBudget && (
                         <span className="text-xs px-1.5 py-0.5 rounded-full bg-danger-100 text-danger-700 font-bold">
-                            Vượt ngân sách
+                            {t('category.overBudget')}
                         </span>
                     )}
                     {category.warningBudget && !category.overBudget && (
                         <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">
-                            Sắp hết
+                            {t('category.nearLimit')}
                         </span>
                     )}
                 </div>
 
                 <div className="text-xs text-text-muted flex items-center gap-1.5 flex-wrap mt-0.5">
-                    <span>{category.type === 'INCOME' ? '↑ Thu nhập' : '↓ Chi tiêu'}</span>
+                    <span>{category.type === 'INCOME' ? t('category.income') : t('category.expense')}</span>
                     {category.transactionCount !== undefined && (
-                        <span>· {category.transactionCount} giao dịch</span>
+                        <span>{t('category.txCount', { n: category.transactionCount })}</span>
                     )}
                     {category.totalAmount !== undefined && category.totalAmount > 0 && (
                         <span className="font-medium" style={{ color: category.color }}>
@@ -122,11 +124,11 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                             <p className="text-xs">
                                 {category.rolloverAmount > 0 ? (
                                     <span className="text-success-600">
-                                        ↪ Dư tháng trước: +{formatVND(category.rolloverAmount)}
+                                        {t('category.rolloverPlus', { amount: formatVND(category.rolloverAmount) })}
                                     </span>
                                 ) : (
                                     <span className="text-danger-600">
-                                        ↪ Lố tháng trước: {formatVND(category.rolloverAmount)}
+                                        {t('category.rolloverMinus', { amount: formatVND(category.rolloverAmount) })}
                                     </span>
                                 )}
                             </p>
@@ -140,7 +142,7 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                 <button
                     onClick={handleEdit}
                     className="p-2 rounded-md text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors"
-                    aria-label="Sửa"
+                    aria-label={t('txItem.edit')}
                 >
                     <Pencil size={14} />
                 </button>
@@ -154,7 +156,7 @@ export const CategoryCard = ({ category, onEdit, onClick }: CategoryCardProps) =
                             : 'text-text-muted hover:bg-surface-border hover:text-danger-500'
                         }
                     `}
-                    aria-label={confirmDelete ? 'Xác nhận xóa' : 'Xóa'}
+                    aria-label={confirmDelete ? t('txItem.confirmDelete') : t('txItem.delete')}
                 >
                     <Trash2 size={14} />
                 </button>

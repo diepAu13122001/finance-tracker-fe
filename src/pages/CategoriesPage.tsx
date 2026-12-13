@@ -11,20 +11,29 @@ import type { CategoryResponse } from '@/types/category'
 import type { TransactionType } from '@/types/transaction'
 import { usePlan } from '@/hooks/usePlan'
 import { UpgradePrompt } from '@/components/shared'
+import { Sticker } from '@/components/shared/Sticker'
+import { useT } from '@/i18n'
 
 const CategoriesPage = () => {
     const { isPlus } = usePlan()
+    const t = useT()
 
     if (!isPlus) {
         return (
             <div className="max-w-3xl mx-auto p-6">
-                <h1 className={DS.heading1}>Danh mục</h1>
-                <p className={DS.muted}>Bấm vào danh mục để xem giao dịch</p>
+                <h1 className={DS.heading1}>{t('categoriesPage.title')}</h1>
+                <p className={DS.muted}>{t('categoriesPage.lockedSubtitle')}</p>
                 <div className="mt-6"><UpgradePrompt requiredPlan="PLUS" layout="card" /></div>
             </div>
         )
     }
+    return <CategoriesContent />
+}
 
+// Tách riêng để các hook luôn được gọi cùng thứ tự (trước đây gọi sau lệnh return sớm
+// → React báo lỗi khi gói thay đổi lúc đang mở trang).
+const CategoriesContent = () => {
+    const t = useT()
     const [filterType, setFilterType] = useState<TransactionType | 'ALL'>('ALL')
     const [searchQuery, setSearchQuery] = useState('')   // ── FIX LỖI #5 ──
     const [modalOpen, setModalOpen] = useState(false)
@@ -77,12 +86,12 @@ const CategoriesPage = () => {
         <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
             <div className={`flex items-center justify-between ${animations.fadeInUp}`}>
                 <div>
-                    <h1 className={DS.heading1}>Danh mục</h1>
-                    <p className={DS.muted}>Tổ chức 2 cấp: nhóm chính + nhóm con</p>
+                    <h1 className={DS.heading1}>{t('categoriesPage.title')}</h1>
+                    <p className={DS.muted}>{t('categoriesPage.subtitle')}</p>
                 </div>
                 <div className="hidden md:block">
                     <Button leftIcon={<Plus size={16} />} onClick={() => openCreate(null)}>
-                        Thêm nhóm chính
+                        {t('categoriesPage.addRoot')}
                     </Button>
                 </div>
             </div>
@@ -97,14 +106,15 @@ const CategoriesPage = () => {
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    placeholder="Tìm danh mục theo tên..."
+                    placeholder={t('categoriesPage.search')}
+                    aria-label={t('categoriesPage.search')}
                     className={`${DS.inputBase} pl-9 pr-9`}
                 />
                 {searchQuery && (
                     <button
                         onClick={() => setSearchQuery('')}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
-                        aria-label="Xóa tìm kiếm"
+                        aria-label={t('categoriesPage.clearSearch')}
                     >
                         <X size={14} />
                     </button>
@@ -114,10 +124,10 @@ const CategoriesPage = () => {
             {/* Filter type tabs */}
             <div className="flex gap-1 p-1 bg-surface-muted rounded-lg w-fit">
                 {([
-                    { key: 'ALL', label: 'Tất cả' },
-                    { key: 'EXPENSE', label: 'Chi tiêu' },
-                    { key: 'INCOME', label: 'Thu nhập' },
-                ] as const).map(tab => (
+                    { key: 'ALL', label: t('categoriesPage.all') },
+                    { key: 'EXPENSE', label: t('txItem.expense') },
+                    { key: 'INCOME', label: t('txItem.income') },
+                ] as { key: TransactionType | 'ALL'; label: string }[]).map(tab => (
                     <button key={tab.key} onClick={() => setFilterType(tab.key)}
                         className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all
                             ${filterType === tab.key
@@ -128,15 +138,16 @@ const CategoriesPage = () => {
                 ))}
             </div>
 
-            {isLoading && <div className="text-center py-12 text-text-muted">Đang tải...</div>}
+            {isLoading && <div className="text-center py-12 text-text-muted">{t('ui.loading')}</div>}
 
             {/* Empty: không có category */}
             {!isLoading && (!categories || categories.length === 0) && (
                 <div className={`${DS.card} text-center py-12`}>
-                    <p className={DS.heading3}>Chưa có danh mục nào</p>
-                    <p className={`${DS.muted} mt-2 mb-4`}>Tạo nhóm chính đầu tiên</p>
+                    <Sticker name="empty" size="lg" className="mx-auto mb-3" />
+                    <p className={DS.heading3}>{t('categoriesPage.empty')}</p>
+                    <p className={`${DS.muted} mt-2 mb-4`}>{t('categoriesPage.emptyDesc')}</p>
                     <Button leftIcon={<Plus size={16} />} onClick={() => openCreate(null)}>
-                        Tạo nhóm chính
+                        {t('categoriesPage.createRoot')}
                     </Button>
                 </div>
             )}
@@ -144,10 +155,10 @@ const CategoriesPage = () => {
             {/* Empty: có data nhưng filter không khớp */}
             {!isLoading && categories && categories.length > 0 && filteredCategories.length === 0 && (
                 <div className={`${DS.card} text-center py-12`}>
-                    <Search size={32} className="mx-auto text-text-muted mb-3" />
-                    <p className={DS.heading3}>Không tìm thấy danh mục</p>
+                    <Sticker name="not-found" size="lg" className="mx-auto mb-3" />
+                    <p className={DS.heading3}>{t('categoriesPage.notFound')}</p>
                     <p className={`${DS.muted} mt-2`}>
-                        Không có danh mục nào khớp với "<strong>{searchQuery}</strong>"
+                        {t('categoriesPage.noMatch')} "<strong>{searchQuery}</strong>"
                     </p>
                 </div>
             )}
@@ -167,12 +178,14 @@ const CategoriesPage = () => {
                                 <div className="flex items-center gap-2">
                                     {hasChildren && (
                                         <button onClick={() => toggleExpand(root.id)}
+                                            aria-expanded={isExpanded}
+                                            aria-label={isExpanded ? t('categoriesPage.collapse') : t('categoriesPage.expand')}
                                             className="flex-shrink-0 p-1 rounded text-text-muted hover:bg-surface-muted">
                                             {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                                         </button>
                                     )}
                                     {!hasChildren && <div className="w-6 flex-shrink-0" />}
-                                    <div className="flex-1">
+                                    <div className="flex-1 min-w-0">
                                         <CategoryCard category={root}
                                             onEdit={() => openEdit(root)}
                                             onClick={() => setDrawerCategory(root)} />
@@ -193,7 +206,7 @@ const CategoriesPage = () => {
                                                     text-sm text-text-muted hover:text-primary-600
                                                     hover:border-primary-300 transition-colors">
                                                 <Plus size={14} />
-                                                Thêm con vào "{root.name}"
+                                                {t('categoriesPage.addChildTo', { name: root.name })}
                                             </button>
                                         )}
                                     </div>
@@ -206,7 +219,7 @@ const CategoriesPage = () => {
                                                 border border-dashed border-surface-border
                                                 text-sm text-text-muted hover:text-primary-600
                                                 hover:border-primary-300 transition-colors">
-                                            <Plus size={14} /> Thêm con
+                                            <Plus size={14} /> {t('categoriesPage.addChild')}
                                         </button>
                                     </div>
                                 )}

@@ -6,6 +6,7 @@ import { DS } from '@/lib/design-system'
 import { Link } from 'react-router-dom'
 import type { TransactionType } from '@/types/transaction'
 import type { CategoryResponse } from '@/types/category'
+import { useT } from '@/i18n'
 
 interface CategorySelectorProps {
     value: string | null
@@ -19,12 +20,14 @@ export const CategorySelector = ({
     value,
     onChange,
     type,
-    label = 'Danh mục',
+    label,
     required = false
 }: CategorySelectorProps) => {
 
     const { data: categories, isLoading } = useCategories(type)
     const [open, setOpen] = useState(false)
+    const t = useT()
+    const labelText = label ?? t('categorySelect.label')
 
     // Helper tìm category trong tree (kể cả children)
     const findInTree = (id: string | null): CategoryResponse | null => {
@@ -41,8 +44,8 @@ export const CategorySelector = ({
 
     return (
         <div className="relative">
-            {label && (
-                <label className={DS.label}>{label}</label>
+            {labelText && (
+                <label className={DS.label}>{labelText}</label>
             )}
 
             {/* Trigger button */}
@@ -70,7 +73,7 @@ export const CategorySelector = ({
                     </div>
                 ) : (
                     <span className="text-text-muted text-sm">
-                        {required ? 'Chọn phân loại *' : 'Chọn phân loại (tùy chọn)'}
+                        {required ? t('categorySelect.placeholderRequired') : t('categorySelect.placeholder')}
                     </span>
                 )}
 
@@ -106,13 +109,13 @@ export const CategorySelector = ({
                 flex items-center gap-2
               "
                         >
-                            <span className="text-text-muted italic">Không phân loại</span>
+                            <span className="text-text-muted italic">{t('categorySelect.none')}</span>
                         </button>
 
                         {/* Loading */}
                         {isLoading && (
                             <div className="px-3 py-3 text-sm text-text-muted">
-                                Đang tải...
+                                {t('categorySelect.loading')}
                             </div>
                         )}
 
@@ -166,7 +169,7 @@ export const CategorySelector = ({
                                 onClick={() => setOpen(false)}
                             >
                                 <Plus size={14} />
-                                Tạo danh mục đầu tiên
+                                {t('categorySelect.createFirst')}
                             </Link>
                         )}
 
@@ -183,7 +186,7 @@ export const CategorySelector = ({
                                 onClick={() => setOpen(false)}
                             >
                                 <Plus size={12} />
-                                Quản lý danh mục
+                                {t('categorySelect.manage')}
                             </Link>
                         )}
                     </div>

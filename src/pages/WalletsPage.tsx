@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/shared/Skeleton'
 import { formatVND } from '@/utils/format'
 import { usePlan } from '@/hooks/usePlan'
 import { useNavigate } from 'react-router-dom'
+import { Sticker } from '@/components/shared/Sticker'
+import { useT } from '@/i18n'
 
 type WalletTab = 'NORMAL' | 'DEBT' | 'CLOSED'
 
@@ -26,6 +28,7 @@ const WalletsPage = () => {
 
   const { isFree } = usePlan()
   const navigate = useNavigate()
+  const t = useT()
 
   // Free user cũng có thể fetch wallets — WalletController.getAll() không còn @RequiresPlan
   const { data: allWallets, isLoading } = useWallets(true)
@@ -57,9 +60,9 @@ const WalletsPage = () => {
   const openDrawer = (w: WalletResponse) => setDrawerWallet(w)
 
   const TABS = [
-    { key: 'NORMAL' as WalletTab, label: 'Tài khoản', icon: Wallet, count: normalWallets.length },
-    { key: 'DEBT' as WalletTab, label: 'Khoản nợ', icon: CreditCard, count: debtWallets.length },
-    { key: 'CLOSED' as WalletTab, label: 'Đã đóng', icon: Archive, count: closedWallets.length },
+    { key: 'NORMAL' as WalletTab, label: t('walletsPage.tabs.NORMAL'), icon: Wallet, count: normalWallets.length },
+    { key: 'DEBT' as WalletTab, label: t('walletsPage.tabs.DEBT'), icon: CreditCard, count: debtWallets.length },
+    { key: 'CLOSED' as WalletTab, label: t('walletsPage.tabs.CLOSED'), icon: Archive, count: closedWallets.length },
   ]
 
   return (
@@ -67,13 +70,13 @@ const WalletsPage = () => {
 
       <div className={`flex items-center justify-between ${animations.fadeInUp}`}>
         <div>
-          <h1 className={DS.heading1}>Nguồn tiền</h1>
-          <p className={DS.muted}>Quản lý ví và khoản nợ của bạn</p>
+          <h1 className={DS.heading1}>{t('walletsPage.title')}</h1>
+          <p className={DS.muted}>{t('walletsPage.subtitle')}</p>
         </div>
         {!isAtFreeLimit && (
           <div className="hidden md:block">
             <Button leftIcon={<Plus size={16} />} onClick={() => openCreate(activeTab === 'CLOSED' ? 'NORMAL' : activeTab)}>
-              Thêm mới
+              {t('walletsPage.add')}
             </Button>
           </div>
         )}
@@ -86,14 +89,14 @@ const WalletsPage = () => {
             <div>
               <p className="text-sm font-semibold text-amber-800">
                 {isAtFreeLimit
-                  ? `🚫 Đã có ${FREE_ACTIVE_LIMIT} ví đang hoạt động`
-                  : `⚠ ${activeCount}/${FREE_ACTIVE_LIMIT} ví đang hoạt động`
+                  ? t('walletsPage.limitFull', { limit: FREE_ACTIVE_LIMIT })
+                  : t('walletsPage.limitCount', { count: activeCount, limit: FREE_ACTIVE_LIMIT })
                 }
               </p>
               <p className="text-xs text-amber-700 mt-0.5">
                 {isAtFreeLimit
-                  ? 'Đóng ví cũ để giải phóng slot, hoặc nâng cấp Plus không giới hạn'
-                  : 'Ví đã đóng không tính vào giới hạn — đóng ví giải phóng slot'
+                  ? t('walletsPage.limitFullHint')
+                  : t('walletsPage.limitHint')
                 }
               </p>
             </div>
@@ -102,7 +105,7 @@ const WalletsPage = () => {
               className={DS.btnPrimary}
               style={{ padding: '6px 12px', fontSize: '12px' }}
             >
-              Nâng cấp
+              {t('walletsPage.upgrade')}
             </button>
           </div>
           <div className="mt-2 h-1.5 bg-amber-200 rounded-full overflow-hidden">
@@ -117,20 +120,21 @@ const WalletsPage = () => {
       {/* Summary — chỉ hiện nếu có ví active */}
       {!isLoading && activeWallets.length > 0 && (
         <div className={DS.card}>
-          <div className="grid grid-cols-3 gap-4 text-center divide-x divide-surface-border">
-            <div>
-              <div className="text-xs text-text-muted mb-1">Tổng số dư</div>
-              <div className={`text-base font-bold ${totalBalance >= 0 ? 'text-success-600' : 'text-danger-600'}`}>
+          {/* Mobile: 3 dòng nhãn–số (tránh số đè nhau); sm+: 3 cột */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 sm:gap-4 sm:text-center divide-y sm:divide-y-0 sm:divide-x divide-surface-border">
+            <div className="flex items-center justify-between gap-3 py-2 sm:block sm:py-0 min-w-0">
+              <div className="text-xs text-text-muted sm:mb-1">{t('walletsPage.totalBalance')}</div>
+              <div className={`text-base font-bold tabular-nums ${totalBalance >= 0 ? 'text-success-600' : 'text-danger-600'}`}>
                 {formatVND(Math.abs(totalBalance))}
               </div>
             </div>
-            <div>
-              <div className="text-xs text-text-muted mb-1">Dư nợ</div>
-              <div className="text-base font-bold text-danger-600">{formatVND(totalDebt)}</div>
+            <div className="flex items-center justify-between gap-3 py-2 sm:block sm:py-0 min-w-0">
+              <div className="text-xs text-text-muted sm:mb-1">{t('walletsPage.totalDebt')}</div>
+              <div className="text-base font-bold tabular-nums text-danger-600">{formatVND(totalDebt)}</div>
             </div>
-            <div>
-              <div className="text-xs text-text-muted mb-1">Tài sản ròng</div>
-              <div className={`text-base font-bold ${netWorth >= 0 ? 'text-success-600' : 'text-danger-600'}`}>
+            <div className="flex items-center justify-between gap-3 py-2 sm:block sm:py-0 min-w-0">
+              <div className="text-xs text-text-muted sm:mb-1">{t('walletsPage.netWorth')}</div>
+              <div className={`text-base font-bold tabular-nums ${netWorth >= 0 ? 'text-success-600' : 'text-danger-600'}`}>
                 {netWorth < 0 ? '−' : ''}{formatVND(Math.abs(netWorth))}
               </div>
             </div>
@@ -167,7 +171,7 @@ const WalletsPage = () => {
       {/* Tab: Tài khoản */}
       {activeTab === 'NORMAL' && !isLoading && (
         normalWallets.length === 0
-          ? <EmptyState title="Chưa có tài khoản nào" desc="Tạo ví tiền mặt, ngân hàng, ví điện tử..." onAdd={() => openCreate('NORMAL')} locked={isAtFreeLimit} />
+          ? <EmptyState title={t('walletsPage.emptyNormal')} desc={t('walletsPage.emptyNormalDesc')} onAdd={() => openCreate('NORMAL')} locked={isAtFreeLimit} />
           : <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {normalWallets.map(w => (
               <WalletCard key={w.id} wallet={w} onEdit={() => openEdit(w)} onClick={() => openDrawer(w)} />
@@ -178,7 +182,7 @@ const WalletsPage = () => {
       {/* Tab: Khoản nợ */}
       {activeTab === 'DEBT' && !isLoading && (
         debtWallets.length === 0
-          ? <EmptyState title="Chưa có khoản nợ nào" desc="Theo dõi thẻ tín dụng và khoản trả góp..." onAdd={() => openCreate('DEBT')} locked={isAtFreeLimit} />
+          ? <EmptyState title={t('walletsPage.emptyDebt')} desc={t('walletsPage.emptyDebtDesc')} onAdd={() => openCreate('DEBT')} locked={isAtFreeLimit} />
           : <div className="flex flex-col gap-3">
             {debtWallets.map(w => (
               <WalletCard key={w.id} wallet={w} onEdit={() => openEdit(w)} onClick={() => openDrawer(w)} />
@@ -191,18 +195,18 @@ const WalletsPage = () => {
         closedWallets.length === 0
           ? (
             <div className={`${DS.card} text-center py-10`}>
-              <Archive size={32} className="mx-auto text-text-muted mb-3" />
-              <p className={DS.heading3}>Không có ví nào đã đóng</p>
-              <p className={`${DS.muted} mt-2`}>Ví đóng vẫn giữ lịch sử giao dịch cũ</p>
+              <Sticker name="sleeping" size="lg" className="mx-auto mb-3" />
+              <p className={DS.heading3}>{t('walletsPage.emptyClosed')}</p>
+              <p className={`${DS.muted} mt-2`}>{t('walletsPage.emptyClosedDesc')}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2 px-1">
                 <RotateCcw size={14} className="text-text-muted" />
                 <span className="text-xs text-text-muted">
-                  Ví đóng không tính vào giới hạn.
-                  {isFree && !isAtFreeLimit && ' Bạn còn slot — có thể mở lại.'}
-                  {isFree && isAtFreeLimit && ' Đang đầy slot — đóng ví active trước để mở lại.'}
+                  {t('walletsPage.closedNote')}
+                  {isFree && !isAtFreeLimit && t('walletsPage.closedNoteFree')}
+                  {isFree && isAtFreeLimit && t('walletsPage.closedNoteFull')}
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -218,6 +222,7 @@ const WalletsPage = () => {
       {activeTab !== 'CLOSED' && !isAtFreeLimit && (
         <button
           onClick={() => openCreate(activeTab)}
+          aria-label={t('walletsPage.addAria')}
           className="fixed bottom-20 right-4 z-40 md:hidden w-14 h-14 rounded-full bg-primary-500 text-white flex items-center justify-center shadow-lg hover:bg-primary-600 active:scale-95 transition-all"
         >
           <Plus size={24} />
@@ -230,15 +235,19 @@ const WalletsPage = () => {
   )
 }
 
-const EmptyState = ({ title, desc, onAdd, locked }: { title: string; desc: string; onAdd: () => void; locked?: boolean }) => (
+const EmptyState = ({ title, desc, onAdd, locked }: { title: string; desc: string; onAdd: () => void; locked?: boolean }) => {
+  const t = useT()
+  return (
   <div className={`${DS.card} text-center py-10`}>
+    <Sticker name="empty" size="lg" className="mx-auto mb-3" />
     <p className={DS.heading3}>{title}</p>
     <p className={`${DS.muted} mt-2 mb-4`}>{desc}</p>
     {locked
-      ? <p className="text-xs text-amber-600">Đã đạt giới hạn ví active — đóng ví cũ hoặc nâng cấp Plus</p>
-      : <Button leftIcon={<Plus size={16} />} onClick={onAdd}>Tạo mới</Button>
+      ? <p className="text-xs text-amber-600">{t('walletsPage.lockedHint')}</p>
+      : <Button leftIcon={<Plus size={16} />} onClick={onAdd}>{t('walletsPage.create')}</Button>
     }
   </div>
-)
+  )
+}
 
 export default WalletsPage

@@ -5,6 +5,7 @@ import { DS } from '@/lib/design-system'
 import { formatVND, formatRelativeDateVI } from '@/utils/format'
 import { useDeleteTransaction } from '@/hooks/useTransactions'
 import type { TransactionResponse } from '@/types/transaction'
+import { useT } from '@/i18n'
 
 // Helper convert kebab-case → PascalCase cho lucide icons
 const toPascalCase = (str: string): string =>
@@ -19,6 +20,7 @@ interface TransactionItemProps {
 
 export const TransactionItem = ({ transaction, onEdit, hideDate = false }: TransactionItemProps) => {
     const [confirmDelete, setConfirmDelete] = useState(false)
+    const t = useT()
     const deleteMutation = useDeleteTransaction()
 
     const isIncome = transaction.type === 'INCOME'
@@ -53,7 +55,7 @@ export const TransactionItem = ({ transaction, onEdit, hideDate = false }: Trans
 
     // ── Nội dung text ─────────────────────────────────────────────────────────
     const description = transaction.note
-        || (isIncome ? 'Thu nhập' : isTransfer ? 'Chuyển đổi' : 'Chi tiêu')
+        || (isIncome ? t('txItem.income') : isTransfer ? t('txItem.transfer') : t('txItem.expense'))
 
     // Dòng thứ 2: tên ví (hoặc "Nguồn → Đích" với transfer)
     const walletInfo = (() => {
@@ -84,8 +86,8 @@ export const TransactionItem = ({ transaction, onEdit, hideDate = false }: Trans
 
     return (
         <div className="
-            flex items-center gap-3 px-4 py-3
-            hover:bg-surface-muted rounded-lg
+            flex items-center gap-3 px-2 sm:px-4 py-3
+            hover:bg-surface-muted rounded-2xl
             transition-all duration-150
             group
         ">
@@ -127,24 +129,27 @@ export const TransactionItem = ({ transaction, onEdit, hideDate = false }: Trans
                     ) : walletInfo ? (
                         <span className="text-xs text-text-muted truncate">{walletInfo}</span>
                     ) : (
-                        <span className="text-xs text-text-muted italic">Chưa có ví</span>
+                        <span className="text-xs text-text-muted italic">{t('txItem.noWallet')}</span>
                     )}
                 </div>
             </div>
 
             {/* ── Phải: Amount + Actions ── */}
-            <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Mobile: số tiền trên, nút Sửa/Xóa dưới → nhường chỗ cho tên giao dịch */}
+            <div className="flex flex-col items-end sm:flex-row sm:items-center gap-0.5 sm:gap-2 flex-shrink-0">
                 {/* Amount */}
-                <span className={`text-sm font-bold ${amountClass}`}>
+                <span className={`text-sm font-bold tabular-nums whitespace-nowrap ${amountClass}`}>
                     {amountPrefix}{formatVND(transaction.amount)}
                 </span>
 
                 {/* Actions — chỉ hiện khi hover */}
-                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                {/* Thiết bị cảm ứng (hover: none) không rê chuột được → luôn hiện */}
+                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                     <button
                         onClick={() => onEdit(transaction)}
                         className="p-1.5 rounded-md hover:bg-surface-border text-text-muted hover:text-text-primary transition-colors"
-                        title="Sửa"
+                        title={t('txItem.edit')}
+                        aria-label={t('txItem.editAria')}
                     >
                         <Pencil size={13} />
                     </button>
@@ -158,7 +163,8 @@ export const TransactionItem = ({ transaction, onEdit, hideDate = false }: Trans
                                 : 'hover:bg-surface-border hover:text-danger-500'
                             }
                         `}
-                        title={confirmDelete ? 'Xác nhận xóa' : 'Xóa'}
+                        title={confirmDelete ? t('txItem.confirmDelete') : t('txItem.delete')}
+                        aria-label={confirmDelete ? t('txItem.confirmDeleteAria') : t('txItem.deleteAria')}
                     >
                         <Trash2 size={13} />
                     </button>

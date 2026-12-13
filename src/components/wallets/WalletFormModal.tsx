@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -13,12 +13,14 @@ import { CATEGORY_COLORS } from '@/types/category'
 import { useCreateWallet, useUpdateWallet } from '@/hooks/useWallets'
 import { getErrorMessage } from '@/utils/errorUtils'
 import { parseSmartVNDInput, formatVND } from '@/utils/format'
+import { useT, type Translate } from '@/i18n'
 
 const toPascalCase = (s: string) =>
     s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')
 
-const walletSchema = z.object({
-    name: z.string().min(1, 'Tên không được để trống').max(100),
+// Schema tạo theo ngôn ngữ hiện tại để câu báo lỗi đổi theo
+const makeWalletSchema = (t: Translate) => z.object({
+    name: z.string().min(1, t('ui.nameRequired')).max(100),
     type: z.enum(['NORMAL', 'DEBT']),
     subtype: z.enum(['CREDIT_CARD', 'INSTALLMENT']).optional(),
     creditLimit: z.string().optional(),
@@ -28,7 +30,7 @@ const walletSchema = z.object({
     initialAmount: z.string().optional(),
 })
 
-type WalletFormData = z.infer<typeof walletSchema>
+type WalletFormData = z.infer<ReturnType<typeof makeWalletSchema>>
 
 interface WalletFormModalProps {
     isOpen: boolean
@@ -44,6 +46,8 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
     const [serverError, setServerError] = useState<string | null>(null)
 
     const createMutation = useCreateWallet()
+    const t = useT()
+    const walletSchema = useMemo(() => makeWalletSchema(t), [t])
     const updateMutation = useUpdateWallet()
 
     const { register, handleSubmit, watch, setValue, reset, formState: { errors, isSubmitting } } =
@@ -92,7 +96,7 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
             }
             onClose()
         } catch (err: unknown) {
-            setServerError(getErrorMessage(err, 'Có lỗi xảy ra'))
+            setServerError(getErrorMessage(err, t('ui.error')))
         }
     }
 
@@ -104,8 +108,8 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
             <div className={`${DS.card} w-full sm:max-w-md rounded-t-2xl sm:rounded-xl max-h-[90vh] overflow-y-auto ${animations.slideInBottom}`}>
 
                 <div className="flex items-center justify-between mb-5">
-                    <h2 className={DS.heading2}>{isEditMode ? 'Sửa nguồn tiền' : 'Thêm nguồn tiền'}</h2>
-                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted"><X size={20} /></button>
+                    <h2 className={DS.heading2}>{isEditMode ? t('walletForm.titleEdit') : t('walletForm.titleAdd')}</h2>
+                    <button type="button" onClick={onClose} aria-label={t('ui.close')} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted"><X size={20} /></button>
                 </div>
 
                 {serverError && (
@@ -118,7 +122,7 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
 
                     {/* Type selector */}
                     <div>
-                        <label className={DS.label}>Loại nguồn tiền</label>
+                        <label className={DS.label}>{t('walletForm.type')}</label>
                         <input type="hidden" {...register('type')} />
                         <div className="grid grid-cols-2 gap-2 mt-1">
                             {(['NORMAL', 'DEBT'] as WalletType[]).map(type => {
@@ -130,7 +134,7 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
                                         className={`flex items-center gap-2 p-2.5 rounded-xl border-2 text-sm font-semibold transition-all text-left ${isActive ? `${c.borderClass} ${c.bgClass}` : 'border-surface-border'}`}
                                         style={isActive ? { color: c.color } : { color: '#6b7280' }}>
                                         <span className="text-base">{c.emoji}</span>
-                                        <span className="font-bold text-xs">{c.label}</span>
+                                        <span className="font-bold text-xs">{t(`walletTypes.${type}`)}</span>
                                     </button>
                                 )
                             })}
@@ -140,12 +144,12 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
                     {/* DEBT subtype */}
                     {selectedType === 'DEBT' && (
                         <div>
-                            <label className={DS.label}>Loại nợ</label>
+                            <label className={DS.label}>{t('walletForm.debtType')}</label>
                             <input type="hidden" {...register('subtype')} />
                             <div className="grid grid-cols-2 gap-2 mt-1">
                                 {([
-                                    { key: 'CREDIT_CARD', label: '💳 Thẻ tín dụng', desc: 'Hạn mức + ngày đáo hạn' },
-                                    { key: 'INSTALLMENT', label: '📅 Trả góp', desc: 'Số kỳ + tiền mỗi kỳ' },
+                                    { key: 'CREDIT_CARD', label: t('walletForm.creditCard'), desc: t('walletForm.creditCardDesc') },
+                                    { key: 'INSTALLMENT', label: t('walletForm.installment'), desc: t('walletForm.installmentDesc') },
                                 ] as { key: 'CREDIT_CARD' | 'INSTALLMENT'; label: string; desc: string }[]).map(st => (
                                     <button key={st.key} type="button"
                                         onClick={() => setValue('subtype', st.key)}
@@ -159,42 +163,42 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
                         </div>
                     )}
 
-                    <Input label="Tên nguồn tiền"
-                        placeholder={selectedType === 'NORMAL' ? 'Tiền mặt, MB Bank, MoMo...' : 'Thẻ Vietcombank, Khoản vay...'}
+                    <Input label={t('walletForm.name')}
+                        placeholder={selectedType === 'NORMAL' ? t('walletForm.namePhNormal') : t('walletForm.namePhDebt')}
                         error={errors.name?.message} {...register('name')} />
 
                     {selectedType === 'DEBT' && selectedSubtype === 'CREDIT_CARD' && (
                         <>
                             <div>
-                                <Input label="Hạn mức thẻ (VND)" type="text" placeholder="50.000.000"
+                                <Input label={t('walletForm.creditLimit')} type="text" placeholder="50.000.000"
                                     {...register('creditLimit')}
                                     onBlur={e => { const p = parseSmartVNDInput(e.target.value); if (p > 0) setValue('creditLimit', p.toLocaleString('vi-VN')) }} />
                                 {watch('creditLimit') && parseSmartVNDInput(watch('creditLimit') ?? '') > 0 && (
                                     <p className="text-xs text-text-muted mt-1">= {formatVND(parseSmartVNDInput(watch('creditLimit') ?? ''))}</p>
                                 )}
                             </div>
-                            <Input label="Ngày đáo hạn hàng tháng" type="number" placeholder="15"
-                                helperText="Ngày trong tháng phải thanh toán" min="1" max="28" {...register('billingDate')} />
+                            <Input label={t('walletForm.billingDate')} type="number" placeholder="15"
+                                helperText={t('walletForm.billingDateHelp')} min="1" max="28" {...register('billingDate')} />
                         </>
                     )}
 
                     {selectedType === 'DEBT' && selectedSubtype === 'INSTALLMENT' && (
                         <>
                             <div>
-                                <Input label="Số tiền vay ban đầu (VND)" type="text" placeholder="120.000.000"
+                                <Input label={t('walletForm.initialAmount')} type="text" placeholder="120.000.000"
                                     {...register('initialAmount')}
                                     onBlur={e => { const p = parseSmartVNDInput(e.target.value); if (p > 0) setValue('initialAmount', p.toLocaleString('vi-VN')) }} />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                                <Input label="Số kỳ (tháng)" type="number" placeholder="12" {...register('numberOfPeriods')} />
-                                <Input label="Tiền mỗi kỳ (VND)" type="text" placeholder="5.000.000"
-                                    helperText="Đã gồm lãi suất" {...register('monthlyPayment')}
+                                <Input label={t('walletForm.periods')} type="number" placeholder="12" {...register('numberOfPeriods')} />
+                                <Input label={t('walletForm.monthlyPayment')} type="text" placeholder="5.000.000"
+                                    helperText={t('walletForm.monthlyPaymentHelp')} {...register('monthlyPayment')}
                                     onBlur={e => { const p = parseSmartVNDInput(e.target.value); if (p > 0) setValue('monthlyPayment', p.toLocaleString('vi-VN')) }} />
                             </div>
                             {watch('numberOfPeriods') && watch('monthlyPayment') && (
                                 <div className="bg-surface-muted rounded-lg px-3 py-2 text-xs">
                                     <div className="flex justify-between">
-                                        <span className="text-text-muted">Số tiền chênh lệch:</span>
+                                        <span className="text-text-muted">{t('walletForm.interestDiff')}</span>
                                         <span className="font-bold text-danger-600">
                                             {formatVND(parseInt(watch('numberOfPeriods') ?? '0') * parseSmartVNDInput(watch('monthlyPayment') ?? '') - (watch('initialAmount') ? parseSmartVNDInput(watch('initialAmount') ?? '') : 0))}
                                         </span>
@@ -206,7 +210,7 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
 
                     {/* Icon picker */}
                     <div>
-                        <label className={DS.label}>Icon</label>
+                        <label className={DS.label}>{t('ui.icon')}</label>
                         <div className="grid grid-cols-8 gap-2 mt-2">
                             {WALLET_ICONS.map(iconName => {
                                 const IconComp = (Icons as any)[toPascalCase(iconName)] || Icons.Wallet
@@ -225,7 +229,7 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
 
                     {/* Color picker */}
                     <div>
-                        <label className={DS.label}>Màu sắc</label>
+                        <label className={DS.label}>{t('ui.color')}</label>
                         <div className="grid grid-cols-10 gap-2 mt-2">
                             {CATEGORY_COLORS.map(color => (
                                 <button key={color} type="button" onClick={() => setSelectedColor(color)}
@@ -236,9 +240,9 @@ export const WalletFormModal = ({ isOpen, onClose, editingWallet, defaultType = 
                     </div>
 
                     <div className="flex gap-3 mt-2">
-                        <Button type="button" variant="ghost" onClick={onClose} className="flex-1">Hủy</Button>
+                        <Button type="button" variant="ghost" onClick={onClose} className="flex-1">{t('ui.cancel')}</Button>
                         <Button type="submit" loading={isSubmitting || createMutation.isPending || updateMutation.isPending} className="flex-1">
-                            {isEditMode ? 'Cập nhật' : 'Thêm nguồn tiền'}
+                            {isEditMode ? t('ui.update') : t('walletForm.submitAdd')}
                         </Button>
                     </div>
                 </form>

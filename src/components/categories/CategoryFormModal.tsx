@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -19,18 +19,20 @@ import { useCreateCategory, useUpdateCategory } from '@/hooks/useCategories'
 import { getErrorMessage } from '@/utils/errorUtils'
 import { type TransactionType } from '@/types/transaction'
 import { parseSmartVNDInput, formatVND } from '@/utils/format'
+import { useT, type Translate } from '@/i18n'
 
 const toPascalCase = (str: string): string =>
     str.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('')
 
-const categorySchema = z.object({
-    name: z.string().min(1, 'Tên không được để trống').max(50, 'Tối đa 50 ký tự'),
+// Schema tạo theo ngôn ngữ hiện tại để câu báo lỗi đổi theo
+const makeCategorySchema = (t: Translate) => z.object({
+    name: z.string().min(1, t('ui.nameRequired')).max(50, t('categoryForm.nameMax')),
     type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER']),
     monthlyBudget: z.string().optional(),
 })
 
 
-type CategoryFormData = z.infer<typeof categorySchema>
+type CategoryFormData = z.infer<ReturnType<typeof makeCategorySchema>>
 
 interface CategoryFormModalProps {
     isOpen: boolean
@@ -58,6 +60,8 @@ export const CategoryFormModal = ({
     const updateMutation = useUpdateCategory()
     // Lấy danh sách root categories cùng type (để làm dropdown chọn parent)
     const { data: rootsTree } = useCategories(defaultType)
+    const t = useT()
+    const categorySchema = useMemo(() => makeCategorySchema(t), [t])
     // Chỉ lấy root từ tree (mỗi item có children)
     const availableParents = rootsTree ?? []
 
@@ -116,7 +120,7 @@ export const CategoryFormModal = ({
             }
             onClose()
         } catch (err: unknown) {
-            setServerError(getErrorMessage(err, 'Có lỗi xảy ra'))
+            setServerError(getErrorMessage(err, t('ui.error')))
         }
     }
 
@@ -135,9 +139,9 @@ export const CategoryFormModal = ({
             `}>
                 <div className="flex items-center justify-between mb-5">
                     <h2 className={DS.heading2}>
-                        {isEditMode ? 'Sửa danh mục' : 'Thêm danh mục'}
+                        {isEditMode ? t('categoryForm.titleEdit') : t('categoryForm.titleAdd')}
                     </h2>
-                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted">
+                    <button type="button" onClick={onClose} aria-label={t('ui.close')} className="p-1 rounded-lg hover:bg-surface-muted text-text-muted">
                         <X size={20} />
                     </button>
                 </div>
@@ -152,7 +156,7 @@ export const CategoryFormModal = ({
 
                     {/* 🔄 SỬA: Dùng button + setValue thay vì peer-checked (fix vấn đề 3) */}
                     <div>
-                        <label className={DS.label}>Loại</label>
+                        <label className={DS.label}>{t('categoryForm.type')}</label>
                         <input type="hidden" {...register('type')} />
                         <div className="grid grid-cols-2 gap-2 p-1 bg-surface-muted rounded-lg mt-1">
                             {(['EXPENSE', 'INCOME'] as const).map(type => (
@@ -168,7 +172,7 @@ export const CategoryFormModal = ({
                                         }
                                     `}
                                 >
-                                    {type === 'INCOME' ? '↑ Thu nhập' : '↓ Chi tiêu'}
+                                    {type === 'INCOME' ? t('category.income') : t('category.expense')}
                                 </button>
                             ))}
                         </div>
@@ -182,25 +186,25 @@ export const CategoryFormModal = ({
                     {/* Parent selector — chỉ hiện khi không phải edit root, không phải edit category đang có con */}
                     {!editingCategory?.children?.length && (
                         <div>
-                            <label className={DS.label}>Nhóm cha (tùy chọn)</label>
+                            <label className={DS.label}>{t('categoryForm.parent')}</label>
                             <select
                                 value={parentId ?? ''}
                                 onChange={e => setParentId(e.target.value || null)}
                                 className={`${DS.inputBase} mt-1`}
                             >
-                                <option value="">— Không có (đây là nhóm chính) —</option>
+                                <option value="">{t('categoryForm.noParent')}</option>
                                 {availableParents.map(p => (
                                     <option key={p.id} value={p.id}>{p.name}</option>
                                 ))}
                             </select>
                             <p className="text-xs text-text-muted mt-1">
-                                Chọn nhóm cha để tạo danh mục con. Bỏ trống để tạo nhóm chính.
+                                {t('categoryForm.parentHelp')}
                             </p>
                         </div>)}
 
                     <Input
-                        label="Tên danh mục"
-                        placeholder="Ăn uống, Lương, Đầu tư..."
+                        label={t('categoryForm.name')}
+                        placeholder={t('categoryForm.namePh')}
                         error={errors.name?.message}
                         {...register('name')}
                     />
@@ -208,10 +212,10 @@ export const CategoryFormModal = ({
                     {selectedType === 'EXPENSE' && (
                         <div>
                             <Input
-                                label="Ngân sách dự kiến/tháng (tùy chọn)"
+                                label={t('categoryForm.budget')}
                                 type="text"
-                                placeholder="2.000.000 hoặc bỏ trống"
-                                helperText="Dư sẽ cộng dồn sang tháng sau, lố sẽ bị trừ. Để trống = không theo dõi."
+                                placeholder={t('categoryForm.budgetPh')}
+                                helperText={t('categoryForm.budgetHelp')}
                                 {...register('monthlyBudget')}
                                 onBlur={(e) => {
                                     const parsed = parseSmartVNDInput(e.target.value)
@@ -230,7 +234,7 @@ export const CategoryFormModal = ({
 
                     {/* 🔄 SỬA: Icon picker — tối hơn khi chưa chọn (fix vấn đề 5) */}
                     <div>
-                        <label className={DS.label}>Icon</label>
+                        <label className={DS.label}>{t('ui.icon')}</label>
                         <div className="grid grid-cols-8 gap-2 mt-2">
                             {CATEGORY_ICONS.map(iconName => {
                                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -261,7 +265,7 @@ export const CategoryFormModal = ({
 
                     {/* Color picker — giữ nguyên */}
                     <div>
-                        <label className={DS.label}>Màu sắc</label>
+                        <label className={DS.label}>{t('ui.color')}</label>
                         <div className="grid grid-cols-10 gap-2 mt-2">
                             {CATEGORY_COLORS.map(color => (
                                 <button
@@ -276,7 +280,7 @@ export const CategoryFormModal = ({
                                         }
                                     `}
                                     style={{ backgroundColor: color }}
-                                    aria-label={`Chọn màu ${color}`}
+                                    aria-label={t('categoryForm.pickColor', { color })}
                                 />
                             ))}
                         </div>
@@ -284,14 +288,14 @@ export const CategoryFormModal = ({
 
                     <div className="flex gap-3 mt-2">
                         <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
-                            Hủy
+                            {t('ui.cancel')}
                         </Button>
                         <Button
                             type="submit"
                             loading={isSubmitting || createMutation.isPending || updateMutation.isPending}
                             className="flex-1"
                         >
-                            {isEditMode ? 'Cập nhật' : 'Tạo danh mục'}
+                            {isEditMode ? t('ui.update') : t('categoryForm.submitAdd')}
                         </Button>
                     </div>
 
