@@ -636,6 +636,7 @@ export const en: Messages = {
     popular: "Most popular",
     perMonth: "/month",
     current: "✓ Your current plan",
+    included: "Included in your plan",
     startFree: "Start for free",
     upgradeTo: "Upgrade to {name}",
     unlimited: "Unlimited",

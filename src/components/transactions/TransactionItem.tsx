@@ -117,12 +117,12 @@ export const TransactionItem = ({ transaction, onEdit }: TransactionItemProps) =
                 </p>
 
                 {/* Dòng 2: Tên ví hoặc "Nguồn → Đích" */}
-                <div className="flex items-center gap-1 mt-0.5">
+                <div className="flex min-w-0 items-center gap-1 mt-0.5">
                     {isTransfer && transaction.transferSourceWalletName ? (
-                        <div className="flex items-center gap-1 text-xs text-text-muted">
-                            <span>{transaction.transferSourceWalletName}</span>
-                            <ArrowRight size={10} />
-                            <span>{transaction.transferTargetWalletName}</span>
+                        <div className="flex min-w-0 items-center gap-1 text-xs text-text-muted">
+                            <span className="truncate">{transaction.transferSourceWalletName}</span>
+                            <ArrowRight size={10} className="flex-shrink-0" />
+                            <span className="truncate">{transaction.transferTargetWalletName}</span>
                         </div>
                     ) : walletInfo ? (
                         <span className="text-xs text-text-muted truncate">{walletInfo}</span>

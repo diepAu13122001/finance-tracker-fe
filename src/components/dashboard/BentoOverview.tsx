@@ -7,8 +7,8 @@ import { useT } from '@/i18n'
 /** Mục tiêu tỷ lệ tiết kiệm mặc định cho "Quỹ tự do" (sau này cho người dùng tự đặt). */
 export const SAVINGS_GOAL_PERCENT = 20
 
-const tile = 'rounded-3xl bg-surface p-5 flex flex-col gap-1 min-w-0'
-const label = 'text-sm text-text-muted'
+const tile = 'rounded-3xl bg-surface p-4 sm:p-5 flex flex-col gap-1 min-w-0'
+const label = 'text-xs sm:text-sm text-text-muted'
 const skeleton = 'h-9 w-32 rounded-lg bg-surface-muted animate-pulse'
 
 const isToday = (d: string) => new Date(d).toDateString() === new Date().toDateString()
@@ -48,7 +48,7 @@ export const BentoOverview = () => {
             <div className={`${tile} col-span-2`}>
                 <span className={label}>{t('overview.remaining')}</span>
                 {isLoading ? <div className={skeleton} /> : (
-                    <span className={`text-3xl md:text-4xl font-bold tracking-tight tabular-nums break-words
+                    <span className={`text-[1.75rem] leading-tight sm:text-3xl md:text-4xl font-bold tracking-tight tabular-nums break-words
                         ${remaining < 0 ? 'text-danger-600' : 'text-text-primary'}`}>
                         {money(remaining)}
                     </span>
@@ -56,19 +56,19 @@ export const BentoOverview = () => {
                 <div className="mt-3 h-2 rounded-full bg-surface-muted overflow-hidden" aria-hidden="true">
                     <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${spentRatio}%` }} />
                 </div>
-                <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-sm text-text-secondary">
+                <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-xs sm:text-sm text-text-secondary">
                     <span>{t('overview.income')} <span className="font-medium text-success-600 tabular-nums">{money(income)}</span></span>
                     <span>{t('overview.expense')} <span className="font-medium text-danger-600 tabular-nums">{money(expense)}</span> · {t('overview.ofIncome', { p: spentRatio })}</span>
                 </div>
             </div>
 
             {/* Quỹ tự do — ô màu nhấn duy nhất */}
-            <div className="rounded-3xl bg-accent text-accent-on p-5 flex flex-col gap-1 min-w-0">
-                <span className="text-sm font-medium">{t('overview.freedomFund')}</span>
-                <span className="text-3xl md:text-4xl font-bold tracking-tight tabular-nums">
+            <div className="rounded-3xl bg-accent text-accent-on p-4 sm:p-5 flex flex-col gap-1 min-w-0">
+                <span className="text-xs sm:text-sm font-medium">{t('overview.freedomFund')}</span>
+                <span className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight tabular-nums">
                     {isLoading ? '—' : `${savingsRate}%`}
                 </span>
-                <span className="text-sm">{t('overview.savedOfIncome', { goal: SAVINGS_GOAL_PERCENT })}</span>
+                <span className="text-xs sm:text-sm leading-snug">{t('overview.savedOfIncome', { goal: SAVINGS_GOAL_PERCENT })}</span>
                 <div className="mt-auto pt-3">
                     <div className="h-2 rounded-full bg-accent-on/15 overflow-hidden"
                         role="progressbar" aria-label={t('overview.goalProgress')}
@@ -81,13 +81,13 @@ export const BentoOverview = () => {
             {/* Chi hôm nay */}
             <div className={tile}>
                 <span className={label}>{t('overview.spentToday')}</span>
-                <span className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight tabular-nums break-words text-text-primary">
+                <span className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight tabular-nums break-words text-text-primary">
                     {money(spentToday)}
                 </span>
                 <button
                     type="button"
                     onClick={() => navigate('/expenses')}
-                    className="mt-auto pt-3 inline-flex items-center gap-1 self-start text-sm font-medium text-primary-600 hover:underline"
+                    className="mt-auto pt-3 inline-flex items-center gap-1 self-start whitespace-nowrap text-xs sm:text-sm font-medium text-primary-600 hover:underline"
                 >
                     {t('overview.viewTransactions')} <ArrowUpRight size={14} aria-hidden="true" />
                 </button>

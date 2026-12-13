@@ -48,17 +48,24 @@ export const CreditAlertBanner = () => {
                         />
                         <div className="flex-1 min-w-0">
                             <p className={`text-sm font-semibold ${isDanger ? 'text-danger-600' : 'text-amber-700'}`}>
-                                {isDanger ? '🚨' : '⚠️'} {t('creditAlert.title', { name: card.name, p: card.progressPercent.toFixed(0) })}
+                                {t('creditAlert.title', { name: card.name, p: card.progressPercent.toFixed(0) })}
                             </p>
                             <p className={`text-xs mt-0.5 ${isDanger ? 'text-danger-600' : 'text-amber-600'}`}>
                                 {t('creditAlert.used', { used: formatVND(card.currentAmount), limit: formatVND(card.creditLimit!) })}
                                 {card.billingDate && t('creditAlert.due', { day: card.billingDate })}
                             </p>
+                            <button
+                                onClick={() => navigate('/wallets')}
+                                className={`sm:hidden -ml-2 mt-1 inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md transition-colors
+                                    ${isDanger ? 'text-danger-600 hover:bg-danger-100' : 'text-amber-600 hover:bg-amber-100'}`}
+                            >
+                                {t('common.details')} <ArrowRight size={12} />
+                            </button>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
                             <button
                                 onClick={() => navigate('/wallets')}
-                                className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md transition-colors
+                                className={`hidden sm:flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md transition-colors
                                     ${isDanger ? 'text-danger-600 hover:bg-danger-100' : 'text-amber-600 hover:bg-amber-100'}`}
                             >
                                 {t('common.details')} <ArrowRight size={12} />

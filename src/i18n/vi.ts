@@ -634,6 +634,7 @@ export const vi = {
     popular: "Phổ biến nhất",
     perMonth: "/tháng",
     current: "✓ Gói hiện tại của bạn",
+    included: "Đã có trong gói của bạn",
     startFree: "Bắt đầu miễn phí",
     upgradeTo: "Nâng cấp lên {name}",
     unlimited: "Không giới hạn",

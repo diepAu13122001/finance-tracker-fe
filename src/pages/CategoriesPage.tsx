@@ -20,7 +20,7 @@ const CategoriesPage = () => {
 
     if (!isPlus) {
         return (
-            <div className="max-w-3xl mx-auto p-6">
+            <div className="max-w-3xl mx-auto p-4 sm:p-6">
                 <h1 className={DS.heading1}>{t('categoriesPage.title')}</h1>
                 <p className={DS.muted}>{t('categoriesPage.lockedSubtitle')}</p>
                 <div className="mt-6"><UpgradePrompt requiredPlan="PLUS" layout="card" /></div>
@@ -83,7 +83,7 @@ const CategoriesContent = () => {
     }
 
     return (
-        <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
             <div className={`flex items-center justify-between ${animations.fadeInUp}`}>
                 <div>
                     <h1 className={DS.heading1}>{t('categoriesPage.title')}</h1>
@@ -175,7 +175,7 @@ const CategoriesContent = () => {
 
                         return (
                             <div key={root.id} className="flex flex-col gap-2">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1 sm:gap-2">
                                     {hasChildren && (
                                         <button onClick={() => toggleExpand(root.id)}
                                             aria-expanded={isExpanded}
@@ -193,7 +193,7 @@ const CategoriesContent = () => {
                                 </div>
 
                                 {hasChildren && isExpanded && (
-                                    <div className="pl-8 flex flex-col gap-2">
+                                    <div className="ml-3 pl-4 sm:ml-4 sm:pl-10 border-l-2 border-surface-border flex flex-col gap-2">
                                         {root.children!.map(child => (
                                             <CategoryCard key={child.id} category={child}
                                                 onEdit={() => openEdit(child)}
@@ -213,7 +213,7 @@ const CategoriesContent = () => {
                                 )}
 
                                 {!hasChildren && !searchQuery && (
-                                    <div className="pl-8">
+                                    <div className="pl-7 sm:pl-14">
                                         <button onClick={() => openCreate(root)}
                                             className="flex items-center gap-2 px-3 py-2 rounded-lg
                                                 border border-dashed border-surface-border

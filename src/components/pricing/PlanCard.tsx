@@ -14,6 +14,8 @@ interface PlanCardProps {
     description: string
     features: string[]     // danh sách tính năng nổi bật
     isCurrentPlan: boolean
+    /** Gói thấp hơn gói đang dùng → không cho "nâng cấp" xuống */
+    isIncluded?: boolean
     isPopular?: boolean
     onUpgrade: () => void
 }
@@ -27,6 +29,7 @@ export const PlanCard = ({
     description,
     features,
     isCurrentPlan,
+    isIncluded = false,
     isPopular = false,
     onUpgrade,
 }: PlanCardProps) => {
@@ -93,6 +96,10 @@ export const PlanCard = ({
             {isCurrentPlan ? (
                 <div className="text-center py-2 rounded-lg bg-surface-muted">
                     <span className={`${DS.label} text-text-muted`}>{t('pricing.current')}</span>
+                </div>
+            ) : isIncluded ? (
+                <div className="text-center py-2 rounded-lg bg-surface-muted">
+                    <span className={`${DS.label} text-text-muted`}>{t('pricing.included')}</span>
                 </div>
             ) : (
                 <button

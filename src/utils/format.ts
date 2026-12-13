@@ -16,6 +16,8 @@ export const formatVND = (amount: number): string => {
  * Dùng cho trục Y của chart
  */
 export const formatShortVND = (amount: number): string => {
+  // Số âm (vd. số dư tích lũy âm) → rút gọn phần trị tuyệt đối rồi thêm dấu "-"
+  if (amount < 0) return `-${formatShortVND(-amount)}`;
   if (amount >= 1_000_000_000) {
     return `${(amount / 1_000_000_000).toFixed(1)}B`;
   }

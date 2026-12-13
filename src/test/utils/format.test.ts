@@ -28,6 +28,11 @@ describe("formatShortVND", () => {
     expect(formatShortVND(500)).toBe("500");
   });
 
+  it("số âm vẫn rút gọn, giữ dấu trừ", () => {
+    expect(formatShortVND(-30900)).toBe("-31k");
+    expect(formatShortVND(-2_500_000)).toBe("-2.5M");
+  });
+
   it("format hàng nghìn thành k", () => {
     expect(formatShortVND(45000)).toBe("45k");
     expect(formatShortVND(1000)).toBe("1k");

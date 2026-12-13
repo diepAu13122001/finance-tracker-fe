@@ -62,7 +62,7 @@ export const TopSpendingWidget = () => {
 
     return (
         <div className={DS.card}>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
                     <TrendingDown size={18} className="text-danger-500" />
                     <span className={DS.heading3}>{t('topSpending.title')}</span>
@@ -76,7 +76,7 @@ export const TopSpendingWidget = () => {
                     ]).map(tab => (
                         <button key={tab.key} onClick={() => setMode(tab.key)}
                             className={`px-2 py-1 rounded transition-colors ${mode === tab.key
-                                ? 'bg-white text-text-primary shadow-sm'
+                                ? 'bg-surface text-text-primary shadow-sm'
                                 : 'text-text-muted hover:text-text-primary'
                                 }`}>
                             {tab.label}
@@ -87,8 +87,7 @@ export const TopSpendingWidget = () => {
 
             <div className="flex flex-col gap-2">
                 {data.map((item, idx) => {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const IconComp = (Icons as any)[toPascalCase(item.icon)] || Icons.Tag
+                    const IconComp = (Icons as unknown as Record<string, Icons.LucideIcon>)[toPascalCase(item.icon)] || Icons.Tag
 
                     // ── FIX LỖI #4: dùng effectiveBudget cho cả % và tooltip ──
                     // budgetProgressPercent từ backend đã tính theo effectiveBudget
@@ -97,9 +96,9 @@ export const TopSpendingWidget = () => {
                     return (
                         <div key={item.categoryId}
                             onClick={() => navigate('/categories')}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                            className="flex items-center gap-2.5 sm:gap-3 px-1.5 sm:px-3 py-2.5 rounded-lg
                                 hover:bg-surface-muted cursor-pointer transition-colors">
-                            <span className="text-xs font-bold text-text-muted w-4">{idx + 1}</span>
+                            <span className="hidden sm:inline text-xs font-bold text-text-muted w-4">{idx + 1}</span>
 
                             <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
                                 style={{ backgroundColor: item.color + '20', color: item.color }}>
@@ -108,7 +107,7 @@ export const TopSpendingWidget = () => {
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                    <span className="text-sm font-semibold text-text-primary truncate">
+                                    <span className="text-sm font-semibold text-text-primary line-clamp-2 break-words">
                                         {item.name}
                                     </span>
                                     {item.overBudget && (
@@ -139,12 +138,12 @@ export const TopSpendingWidget = () => {
                             </div>
 
                             <div className="text-right flex-shrink-0">
-                                <div className="text-sm font-bold text-danger-600">
+                                <div className="text-sm font-bold text-danger-600 tabular-nums whitespace-nowrap">
                                     {formatVND(item.totalSpent)}
                                 </div>
                             </div>
 
-                            <ChevronRight size={14} className="text-text-muted flex-shrink-0" />
+                            <ChevronRight size={14} className="hidden sm:block text-text-muted flex-shrink-0" />
                         </div>
                     )
                 })}

@@ -104,19 +104,19 @@ const SettingsPage = () => {
     ]
 
     return (
-        <div className="max-w-2xl mx-auto p-6 flex flex-col gap-6">
+        <div className="max-w-2xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
             <div>
                 <h1 className={DS.heading1}>{t('settings.title')}</h1>
                 <p className={DS.muted}>{t('settings.subtitle')}</p>
             </div>
 
-            <div role="tablist" aria-label={t('settings.tabsAria')} className="flex flex-wrap gap-x-1 border-b border-surface-border">
+            <div role="tablist" aria-label={t('settings.tabsAria')} className="grid grid-cols-4 border-b border-surface-border sm:flex sm:gap-x-1">
                 {TABS.map(tab => {
                     const Icon = tab.icon
                     return (
                         <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                             role="tab" aria-selected={activeTab === tab.key}
-                            className={`flex items-center gap-2 px-3 sm:px-4 py-3 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors
+                            className={`flex flex-col items-center gap-1 px-1 py-2.5 text-xs sm:flex-row sm:gap-2 sm:px-4 sm:py-3 sm:text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors
                                 ${activeTab === tab.key
                                     ? 'border-primary-500 text-primary-600'
                                     : 'border-transparent text-text-muted hover:text-text-primary'}`}>

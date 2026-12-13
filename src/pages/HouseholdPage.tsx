@@ -38,7 +38,7 @@ const HouseholdPage = () => {
     if (!isPremium) {
         return (
 
-            <div className="max-w-3xl mx-auto p-6">
+            <div className="max-w-3xl mx-auto p-4 sm:p-6">
 
                 <div>
                     <h1 className={DS.heading1}>{t('household.title')}</h1>
@@ -50,15 +50,15 @@ const HouseholdPage = () => {
     }
 
     return (
-        <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
             <PlanGate requires="PREMIUM">
 
-                <div className={`flex items-center justify-between ${animations.fadeInUp}`}>
-                    <div>
+                <div className={`flex items-start justify-between gap-3 ${animations.fadeInUp}`}>
+                    <div className="min-w-0">
                         <h1 className={DS.heading1}>{t('household.title')}</h1>
                         <p className={DS.muted}>{t('household.subtitle')}</p>
                     </div>
-                    <Button leftIcon={<Plus size={16} />} onClick={() => { setEditing(null); setModalOpen(true) }}>
+                    <Button className="shrink-0 whitespace-nowrap" leftIcon={<Plus size={16} />} onClick={() => { setEditing(null); setModalOpen(true) }}>
                         {t('household.add')}
                     </Button>
                 </div>

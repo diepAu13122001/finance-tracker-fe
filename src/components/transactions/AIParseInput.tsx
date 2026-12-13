@@ -72,8 +72,9 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
                 rows={3}
             />
 
-            <div className="flex items-center justify-between">
-                <span className="text-xs text-text-muted">
+            <div className="flex items-center justify-between gap-2">
+                {/* Gợi ý Ctrl+Enter chỉ có nghĩa khi có bàn phím → ẩn trên điện thoại */}
+                <span className="hidden text-xs text-text-muted sm:inline">
                     {t('aiParse.hint')}
                 </span>
                 <button
@@ -83,7 +84,7 @@ export const AIParseInput = ({ onParsed }: AIParseInputProps) => {
                     className="
                         px-3 py-1.5 rounded-lg bg-primary-500 text-white text-xs font-medium
                         disabled:opacity-40 hover:bg-primary-600 transition-colors
-                        flex items-center gap-1.5
+                        ml-auto shrink-0 whitespace-nowrap flex items-center gap-1.5
                     "
                 >
                     {loading

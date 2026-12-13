@@ -32,7 +32,7 @@ const AnalyticsPage = () => {
     if (!isPlus) {
         return (
 
-            <div className="max-w-3xl mx-auto p-6">
+            <div className="max-w-3xl mx-auto p-4 sm:p-6">
 
                 <div>
                     <h1 className={DS.heading1}>{t('analytics.title')}</h1>
@@ -97,7 +97,7 @@ const AnalyticsContent = ({ isPremium }: { isPremium: boolean }) => {
         : { year: dailyYear, ...quarterToMonths(dailyQuarter) }
 
     return (
-        <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
 
             <div>
                 <h1 className={DS.heading1}>{t('analytics.title')}</h1>
@@ -117,25 +117,25 @@ const AnalyticsContent = ({ isPremium }: { isPremium: boolean }) => {
                     <h2 className={DS.heading2}>{t('analytics.dailyTitle')}</h2>
                     <p className={DS.muted}>{t('analytics.dailyDesc')}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex p-1 bg-surface-muted rounded-lg">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                    <div className="col-span-2 flex p-1 bg-surface-muted rounded-lg sm:w-fit">
                         {([{ key: 'month', label: t('analytics.byMonth') }, { key: 'quarter', label: t('analytics.byQuarter') }] as { key: DailyFilterMode; label: string }[]).map(tab => (
                             <button key={tab.key} onClick={() => setDailyMode(tab.key)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${dailyMode === tab.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
+                                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${dailyMode === tab.key ? 'bg-surface text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
                                 {tab.label}
                             </button>
                         ))}
                     </div>
-                    <select aria-label={t('analytics.selectYear')} value={dailyYear} onChange={e => setDailyYear(Number(e.target.value))} className={`${DS.selectBase} w-24`}>
+                    <select aria-label={t('analytics.selectYear')} value={dailyYear} onChange={e => setDailyYear(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-24`}>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
                     {dailyMode === 'month' && (
-                        <select aria-label={t('analytics.selectMonth')} value={dailyMonth} onChange={e => setDailyMonth(Number(e.target.value))} className={`${DS.selectBase} w-28`}>
+                        <select aria-label={t('analytics.selectMonth')} value={dailyMonth} onChange={e => setDailyMonth(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-28`}>
                             {MONTHS.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
                         </select>
                     )}
                     {dailyMode === 'quarter' && (
-                        <select aria-label={t('analytics.selectQuarter')} value={dailyQuarter} onChange={e => setDailyQuarter(Number(e.target.value))} className={`${DS.selectBase} w-40`}>
+                        <select aria-label={t('analytics.selectQuarter')} value={dailyQuarter} onChange={e => setDailyQuarter(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-40`}>
                             {QUARTERS.map(q => <option key={q.value} value={q.value}>{quarterLabel(q)}</option>)}
                         </select>
                     )}
@@ -172,42 +172,42 @@ const AnalyticsContent = ({ isPremium }: { isPremium: boolean }) => {
                     <div className="flex p-1 bg-surface-muted rounded-lg">
                         {([{ key: 'EXPENSE', label: t('txItem.expense') }, { key: 'INCOME', label: t('txItem.income') }] as { key: 'EXPENSE' | 'INCOME'; label: string }[]).map(tab => (
                             <button key={tab.key} onClick={() => setPieType(tab.key)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieType === tab.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
+                                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieType === tab.key ? 'bg-surface text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
                                 {tab.label}
                             </button>
                         ))}
                     </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                     {/* Month/Quarter/Year mode */}
-                    <div className="flex p-1 bg-surface-muted rounded-lg">
+                    <div className="col-span-2 flex p-1 bg-surface-muted rounded-lg sm:w-fit">
                         {([
                             { key: 'month', label: t('period.month') },
                             { key: 'quarter', label: t('period.quarter') },
                             { key: 'year', label: t('period.year') },
                         ] as { key: PieFilterMode; label: string }[]).map(tab => (
                             <button key={tab.key} onClick={() => setPieMode(tab.key)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieMode === tab.key ? 'bg-white text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
+                                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${pieMode === tab.key ? 'bg-surface text-text-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>
                                 {tab.label}
                             </button>
                         ))}
                     </div>
 
                     {/* Năm */}
-                    <select aria-label={t('analytics.selectYear')} value={pieYear} onChange={e => setPieYear(Number(e.target.value))} className={`${DS.selectBase} w-24`}>
+                    <select aria-label={t('analytics.selectYear')} value={pieYear} onChange={e => setPieYear(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-24`}>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
 
                     {/* Tháng — chỉ hiện khi mode = month */}
                     {pieMode === 'month' && (
-                        <select aria-label={t('analytics.selectMonth')} value={pieMonth} onChange={e => setPieMonth(Number(e.target.value))} className={`${DS.selectBase} w-28`}>
+                        <select aria-label={t('analytics.selectMonth')} value={pieMonth} onChange={e => setPieMonth(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-28`}>
                             {MONTHS.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
                         </select>
                     )}
 
                     {/* Quý — chỉ hiện khi mode = quarter */}
                     {pieMode === 'quarter' && (
-                        <select aria-label={t('analytics.selectQuarter')} value={pieQuarter} onChange={e => setPieQuarter(Number(e.target.value))} className={`${DS.selectBase} w-40`}>
+                        <select aria-label={t('analytics.selectQuarter')} value={pieQuarter} onChange={e => setPieQuarter(Number(e.target.value))} className={`${DS.selectBase} w-full sm:w-40`}>
                             {QUARTERS.map(q => <option key={q.value} value={q.value}>{quarterLabel(q)}</option>)}
                         </select>
                     )}

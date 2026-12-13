@@ -1,6 +1,6 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { DS } from '@/lib/design-system'
-import { formatVND } from '@/utils/format'
+import { formatCompactVND, formatVND } from '@/utils/format'
 import { useT } from '@/i18n'
 
 export interface CategoryChartData {
@@ -117,10 +117,9 @@ export const CategoryPieChart = ({
                     {/* Center text — tổng amount */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                         <span className="text-xs text-text-muted">{tr('charts.total')}</span>
-                        <span className="text-sm font-bold text-text-primary leading-tight">
-                            {formatVND(total).replace(' ₫', '')}
+                        <span className="text-base font-bold text-text-primary leading-tight tabular-nums">
+                            {formatCompactVND(total)}
                         </span>
-                        <span className="text-xs text-text-muted">₫</span>
                     </div>
                 </div>
 

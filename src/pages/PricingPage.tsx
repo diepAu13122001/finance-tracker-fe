@@ -3,7 +3,7 @@ import { PlanCard } from '@/components/pricing/PlanCard'
 import { FeatureRow } from '@/components/pricing/FeatureRow'
 import { DS } from '@/lib/design-system'
 import { usePlan } from '@/hooks/usePlan'
-import { PLAN_CONFIG } from '@/types/plans'
+import { PLAN_CONFIG, PLAN_LEVELS } from '@/types/plans'
 import { ChevronLeft } from 'lucide-react'
 import { paymentService } from '@/services/paymentService'
 import { notify } from '@/lib/toast'
@@ -142,6 +142,7 @@ const PricingPage = () => {
                             key={card.planId}
                             {...card}
                             isCurrentPlan={plan === card.planId}
+                            isIncluded={PLAN_LEVELS[card.planId] < PLAN_LEVELS[plan]}
                             onUpgrade={() => {
                                 if (upgrading) return  // ← thêm guard này
                                 if (card.planId !== 'FREE') handleUpgrade(card.planId)
@@ -155,7 +156,7 @@ const PricingPage = () => {
                     <h2 className={`${DS.heading2} mb-4`}>{t('pricing.compare')}</h2>
 
                     {/* Header bảng */}
-                    <div className="grid grid-cols-4 gap-2 px-4 py-2 mb-2">
+                    <div className="grid grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] sm:grid-cols-4 gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 mb-2">
                         <span className={DS.label}>{t('pricing.feature')}</span>
                         <span className={`${DS.label} text-center`}>{t('pricing.free')}</span>
                         <span className={`${DS.label} text-center text-primary-600`}>Plus</span>

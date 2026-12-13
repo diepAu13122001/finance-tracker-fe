@@ -66,7 +66,7 @@ const WalletsPage = () => {
   ]
 
   return (
-    <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
+    <div className="max-w-3xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
 
       <div className={`flex items-center justify-between ${animations.fadeInUp}`}>
         <div>
