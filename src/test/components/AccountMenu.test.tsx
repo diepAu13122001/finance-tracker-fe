@@ -38,7 +38,7 @@ describe('AccountMenu (phương án A)', () => {
         expect(screen.getByRole('switch', { name: 'Chế độ tối' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Cài đặt' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
-        expect(screen.getByText('💎 Premium')).toBeInTheDocument()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
     })
 
     it('Esc đóng menu và trả focus về avatar', () => {

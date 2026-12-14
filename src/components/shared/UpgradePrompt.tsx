@@ -1,5 +1,6 @@
 import { DS } from '@/lib/design-system'
-import { PLAN_CONFIG } from '@/types/plans'
+import { PLAN_CONFIG, UPGRADE_PLUS_TO_PREMIUM_VND } from '@/types/plans'
+import { usePlan } from '@/hooks/usePlan'
 import type { PlanId } from '@/types/plans'
 import { useNavigate } from 'react-router-dom'
 import { Lock } from 'lucide-react'
@@ -41,6 +42,7 @@ export const UpgradePrompt = ({
   const navigate    = useNavigate()
   const t           = useT()
   const config      = PLAN_CONFIG[requiredPlan]
+  const { plan: currentPlan } = usePlan()
   const content     = DEFAULT_CONTENT[requiredPlan]
   const isPremium   = requiredPlan === 'PREMIUM'
 
@@ -90,13 +92,14 @@ export const UpgradePrompt = ({
       {/* Giá */}
       {isPremium && (
         <div className="flex items-baseline gap-1">
-          <span className="text-2xl font-bold text-amber-600">
-            {formatVND(config.priceVnd)}
+          {/* Đã có Plus trọn đời → chỉ trả phần chênh lệch */}
+          <span className="text-2xl font-bold tabular-nums text-text-primary">
+            {formatVND(currentPlan === 'PLUS' ? UPGRADE_PLUS_TO_PREMIUM_VND : config.priceVnd)}
           </span>
-          <span className={DS.muted}>{t('upgrade.perYear')}</span>
-          <span className={`${DS.muted} text-xs`}>
-            {t('upgrade.perMonthApprox', { amount: formatVND(Math.round(config.priceVnd / 12)) })}
-          </span>
+          <span className={DS.muted}>{t('plan2.lifetime')}</span>
+          {currentPlan === 'PLUS' && (
+            <span className={`${DS.muted} text-xs`}>{t('plan2.upgradeNote')}</span>
+          )}
         </div>
       )}
 

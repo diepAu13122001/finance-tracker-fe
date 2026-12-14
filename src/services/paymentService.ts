@@ -10,7 +10,22 @@ export interface PaymentLinkResponse {
   orderCode: string;
 }
 
+/** Báo giá từng gói cho người đang đăng nhập (mua mới / nâng cấp / đã sở hữu) */
+export interface PlanQuote {
+  planId: "PLUS" | "PREMIUM";
+  priceVnd: number;
+  fullPriceVnd: number;
+  purchaseType: "NEW" | "UPGRADE" | "OWNED";
+  alreadyOwned: boolean;
+  billingCycle: string | null;
+}
+
 export const paymentService = {
+  getQuotes: async (): Promise<PlanQuote[]> => {
+    const { data } = await api.get<PlanQuote[]>("/api/payments/quotes");
+    return data;
+  },
+
   // Gọi backend tạo PayOS link → backend trả về checkoutUrl
   createPaymentLink: async (
     planId: "PLUS" | "PREMIUM",

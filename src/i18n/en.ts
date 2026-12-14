@@ -1,9 +1,11 @@
 import type { Messages } from "./vi";
+import { enFeatures } from "./en.features";
 
 // Bản tiếng Anh — kiểu Messages bắt buộc có đủ mọi khóa của vi.ts.
 // Tiền vẫn là VND; "k" = nghìn, "tr" = triệu vẫn được hiểu khi nhập nhanh.
 
 export const en: Messages = {
+  ...enFeatures,
   common: {
     add: "Add",
     retry: "Try again",
@@ -166,6 +168,7 @@ export const en: Messages = {
     quickEntry: { label: "Quick add with AI", desc: "Type, speak or snap a receipt to add a transaction" },
     creditAlert: { label: "Credit card alert", desc: "Shows when a card is over 50% of its limit" },
     overview: { label: "Month overview", desc: "Left, Freedom fund, Spent today" },
+    reminders: { label: "Reminders", desc: "Upcoming payments: rent, debts, bills" },
     household: { label: "Household pantry", desc: "Items running low or expiring" },
     quickLinks: { label: "Shortcuts", desc: "Phone only" },
     periodAnalytics: { label: "Period analysis", desc: "Income, spending, balance by month/quarter/year" },
@@ -315,12 +318,12 @@ export const en: Messages = {
   planInfo: {
     title: "Current plan",
     plan: "Plan",
-    free: "🆓 Free",
+    free: "Free",
     status: "Status",
     active: "● Active",
     expires: "Expires",
-    upgradePlus: "⭐ Upgrade to Plus",
-    upgradePremium: "💎 Upgrade to Premium",
+    upgradePlus: "Upgrade to Plus",
+    upgradePremium: "Upgrade to Premium",
   },
   txForm: {
     titleAdd: "Add transaction",
@@ -640,7 +643,7 @@ export const en: Messages = {
     startFree: "Start for free",
     upgradeTo: "Upgrade to {name}",
     unlimited: "Unlimited",
-    aiMsgs: "20 messages",
+    aiMsgs: "30 credits",
     plans: {
       FREE: {
         desc: "Basic spending tracking",
@@ -690,18 +693,18 @@ export const en: Messages = {
   },
   upgrade: {
     plusTitle: "This feature needs Plus",
-    plusDesc: "Upgrade for free to unlock categories, financial goals, AI and more.",
+    plusDesc: "Plus lifetime 399,000đ: categories, budgets, goals, spending analysis and AI quick entry.",
     premiumTitle: "This feature needs Premium",
-    premiumDesc: "Upgrade to Premium for pantry tracking, unlimited AI and expiry reminders.",
+    premiumDesc: "Premium lifetime 799,000đ: household items, price tracking, a family of 5 and 300 AI credits a month.",
     short: "Upgrade",
     perYear: "/year",
     perMonthApprox: "(~{amount}/month)",
-    premiumCta: "💎 Upgrade to Premium",
-    plusCta: "⭐ Upgrade to Plus for free",
+    premiumCta: "Upgrade to Premium",
+    plusCta: "Upgrade to Plus",
     compare: "Compare plans",
     needs: "This feature needs",
     unlockPremium: "Upgrade to unlock this premium feature",
-    unlockPlus: "Upgrade for free to use this feature",
+    unlockPlus: "Upgrade to Plus to use this feature",
     now: "Upgrade now",
   },
   payment: {

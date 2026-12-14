@@ -8,6 +8,7 @@ import type { CategoryResponse } from "@/types/category";
 import type { WalletResponse } from "@/types/wallet";
 import type { TransactionResponse } from "@/types/transaction";
 import type { HouseholdItemResponse } from "@/types/household";
+import { createFeatureRoutes } from "./mockFeatures";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -155,6 +156,8 @@ const sortedGoals = () => [...goals].sort((a, b) => a.sortOrder - b.sortOrder).m
 type Handler = (ctx: { params: Record<string, unknown>; body: Record<string, unknown>; match: RegExpMatchArray }) => unknown;
 
 const routes: [string, RegExp, Handler][] = [
+  // Tính năng mới đặt TRƯỚC để /api/household/groups không bị route /:id bắt nhầm
+  ...createFeatureRoutes({ household, currentPlan }),
   ["post", /^\/api\/auth\/(login|register)$/, ({ body }) => {
     const email = String(body.email ?? "demo@example.com");
     const planId = planForEmail(email);
@@ -166,7 +169,7 @@ const routes: [string, RegExp, Handler][] = [
     const plan = String(body.planId);
     const orderCode = String(Date.now());
     localStorage.setItem(`mock-order-${orderCode}`, plan);
-    return { checkoutUrl: `/payment/simulate?orderCode=${orderCode}&plan=${plan}&amount=${plan === "PREMIUM" ? 129000 : 69000}`, qrCode: "", orderCode };
+    return { checkoutUrl: `/payment/simulate?orderCode=${orderCode}&plan=${plan}&amount=${plan === "PREMIUM" ? (currentPlan() === "PLUS" ? 400000 : 799000) : 399000}`, qrCode: "", orderCode };
   }],
   ["post", /^\/api\/payments\/simulate\/(\w+)\/(confirm|cancel)$/, ({ match }) => {
     const plan = localStorage.getItem(`mock-order-${match[1]}`);
@@ -174,7 +177,7 @@ const routes: [string, RegExp, Handler][] = [
     localStorage.removeItem(`mock-order-${match[1]}`);
     return null;
   }],
-  ["get", /^\/api\/users\/me$/, () => ({ email: "demo@example.com", firstName: "Minh", lastName: "Nguyễn", monthStartDay: 1, planId: currentPlan(), subscriptionStatus: "ACTIVE", expiresAt: `${daysAhead(40)}T00:00:00` })],
+  ["get", /^\/api\/users\/me$/, () => ({ email: "demo@example.com", firstName: "Minh", lastName: "Nguyễn", monthStartDay: 1, planId: currentPlan(), ownPlanId: currentPlan(), planSource: "OWN", lifetime: currentPlan() !== "FREE", planStatus: "ACTIVE", expiresAt: null })],
   ["post", /^\/api\/ai\/parse-transaction$/, ({ body }) => mockParse(String(body.text ?? ""))],
   ["post", /^\/api\/ai\/parse-receipt$/, () => ({ success: true, type: "EXPENSE", amount: 254000, note: "Siêu thị (đọc từ hóa đơn)", suggestedCategory: "Đồ dùng gia đình", rawText: "" })],
   ["put", /^\/api\/users\/me$/, ({ body }) => ({ ...body })],
@@ -232,27 +235,11 @@ const routes: [string, RegExp, Handler][] = [
       { month: iso(today).slice(0, 7), category: "SKINCARE", totalSpent: 250_000, itemCount: 1 },
     ],
   })],
-  ["get", /^\/api\/household\/top-rated$/, () => []],
-  ["get", /^\/api\/household\/([\w-]+)$/, ({ match }) => byId(household, match[1])],
-  ["get", /^\/api\/household$/, ({ params }) => {
-    let list = household;
-    if (params.status) list = list.filter((h) => h.status === params.status);
-    if (params.category) list = list.filter((h) => h.category === params.category);
-    return page(list, Number(params.page ?? 0), Number(params.size ?? 20));
-  }],
   ["get", /^\/api\/ai\/restock-prediction\/([\w-]+)$/, ({ match }) => ({
     itemId: match[1], itemName: byId(household, match[1])?.name ?? "", predictedRunOutDate: daysAhead(5),
     estimatedDaysLeft: 5, explanation: "Dựa trên 3 lần mua gần nhất, trung bình 18 ngày dùng hết.", hasEnoughData: true,
   })],
 
-  ["get", /^\/api\/notifications$/, () => ({
-    content: [
-      { id: "n1", title: "Gạo sắp hết", message: "Dự đoán còn khoảng 3 ngày", read: false, createdAt: daysAgo(0) },
-      { id: "n2", title: "Vượt ngân sách", message: "Đồ dùng gia đình đã vượt 15%", read: false, createdAt: daysAgo(1) },
-    ],
-    unreadCount: 2,
-  })],
-  ["patch", /^\/api\/notifications\/read-all$/, () => null],
 
   ["get", /^\/api\/goals$/, () => sortedGoals()],
   ["post", /^\/api\/goals$/, ({ body }) => {

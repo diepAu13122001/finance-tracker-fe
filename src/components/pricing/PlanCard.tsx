@@ -10,7 +10,13 @@ import { formatVND } from '@/utils/format'
 interface PlanCardProps {
     planId: PlanId
     name: string
-    price: number       // giá VND/năm, 0 = miễn phí
+    price: number       // giá trọn đời (trả một lần), 0 = miễn phí
+    /** Giá thực trả nếu khác giá niêm yết (nâng cấp Plus → Premium chỉ trả chênh lệch) */
+    payPrice?: number
+    /** Đã sở hữu gói (tự mua) hoặc đang có Premium nhờ gia đình */
+    ownedNote?: string
+    /** Dòng nhỏ dưới giá: người dùng gói này là ai */
+    audience?: string
     description: string
     features: string[]     // danh sách tính năng nổi bật
     isCurrentPlan: boolean
@@ -31,8 +37,12 @@ export const PlanCard = ({
     isCurrentPlan,
     isIncluded = false,
     isPopular = false,
+    payPrice,
+    ownedNote,
+    audience,
     onUpgrade,
 }: PlanCardProps) => {
+    const discounted = payPrice != null && payPrice < price
     const isPremium = planId === 'PREMIUM'
     const t = useT()
 
@@ -40,8 +50,8 @@ export const PlanCard = ({
         <div className={`
       relative flex flex-col rounded-2xl border p-6 gap-5
       ${isPopular
-                ? 'border-primary-500 shadow-lg shadow-primary-100 bg-white'
-                : 'border-surface-border bg-white'
+                ? 'border-primary-500 bg-surface'
+                : 'border-surface-border bg-surface'
             }
     `}>
 
@@ -63,6 +73,7 @@ export const PlanCard = ({
                     )}
                 </div>
                 <p className={DS.muted}>{description}</p>
+                {audience && <p className="text-xs text-text-secondary">{audience}</p>}
             </div>
 
             {/* Giá */}
@@ -70,12 +81,16 @@ export const PlanCard = ({
                 {price === 0 ? (
                     <span className="text-3xl font-bold text-text-primary">{t('pricing.free')}</span>
                 ) : (
-                    <>
-                        <span className={`text-3xl font-bold ${isPremium ? 'text-amber-600' : 'text-primary-600'}`}>
-                            {formatVND(price)}
-                        </span>
-                        <span className={DS.muted}>{t('pricing.perMonth')}</span>
-                    </>
+                    <div className="flex flex-col gap-0.5">
+                        <div className="flex items-baseline gap-2 flex-wrap">
+                            <span className="text-3xl font-bold tabular-nums tracking-tight text-text-primary">
+                                {formatVND(discounted ? payPrice! : price)}
+                            </span>
+                            {discounted && <span className="text-sm text-text-muted line-through tabular-nums">{formatVND(price)}</span>}
+                            <span className={DS.muted}>{t('plan2.lifetime')}</span>
+                        </div>
+                        <span className="text-xs text-text-muted">{discounted ? t('plan2.upgradeNote') : t('plan2.payOnce')}</span>
+                    </div>
                 )}
             </div>
 
@@ -85,7 +100,7 @@ export const PlanCard = ({
                     <li key={index} className="flex items-start gap-2">
                         <Check
                             size={16}
-                            className={`shrink-0 mt-0.5 ${isPremium ? 'text-amber-500' : 'text-success-500'}`}
+                            className={`shrink-0 mt-0.5 ${isPremium ? 'text-primary-600' : 'text-success-600'}`}
                         />
                         <span className={DS.body}>{feature}</span>
                     </li>
@@ -93,7 +108,11 @@ export const PlanCard = ({
             </ul>
 
             {/* CTA Button */}
-            {isCurrentPlan ? (
+            {ownedNote ? (
+                <div className="text-center py-2 rounded-full bg-surface-muted">
+                    <span className={`${DS.label} text-text-muted`}>{ownedNote}</span>
+                </div>
+            ) : isCurrentPlan ? (
                 <div className="text-center py-2 rounded-lg bg-surface-muted">
                     <span className={`${DS.label} text-text-muted`}>{t('pricing.current')}</span>
                 </div>
@@ -106,7 +125,7 @@ export const PlanCard = ({
                     onClick={onUpgrade}
                     className={isPremium ? DS.btnPremium : DS.btnPrimary}
                 >
-                    {price === 0 ? t('pricing.startFree') : t('pricing.upgradeTo', { name })}
+                    {price === 0 ? t('pricing.startFree') : discounted ? t('plan2.upgradeFor', { amount: formatVND(payPrice!) }) : t('pricing.upgradeTo', { name })}
                 </button>
             )}
 

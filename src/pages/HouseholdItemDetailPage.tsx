@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ChevronLeft, Star, Pencil, CheckCircle, RefreshCw, Trash2 } from 'lucide-react'
+import { StarRating } from '@/components/household/StarRating'
 import { DS } from '@/lib/design-system'
 import { Button } from '@/components/shared/Button'
 import { animations } from '@/lib/animations'
@@ -9,9 +10,9 @@ import { AddItemModal } from '@/components/household/AddItemModal'
 import { ReviewModal } from '@/components/household/ReviewModal'
 import { formatDateVI, formatVND } from '@/utils/format'
 import { Skeleton } from '@/components/shared/Skeleton'
-import { ITEM_CATEGORY_CONFIG, ITEM_STATUS_CONFIG } from '@/types/household'
+import { ITEM_STATUS_CONFIG } from '@/types/household'
 import type { ItemStatus } from '@/types/household'
-import { useRestockPrediction } from '@/hooks/useHousehold'
+import { useRestockPrediction, useItemReviews } from '@/hooks/useHousehold'
 import { Sticker } from '@/components/shared/Sticker'
 import { useT } from '@/i18n'
 
@@ -29,6 +30,8 @@ const HouseholdItemDetailPage = () => {
     const updateStatus = useUpdateItemStatus()
     const deleteMutation = useDeleteHouseholdItem()
     const { data: restock } = useRestockPrediction(id ?? '', !!id)
+    const { data: reviews = [] } = useItemReviews(id ?? '', !!id)
+    const familyReviews = reviews.filter(r => !r.mine)
 
     const handleStatusChange = async (newStatus: ItemStatus) => {
         if (!item) return
@@ -63,7 +66,6 @@ const HouseholdItemDetailPage = () => {
         </div>
     )
 
-    const catConfig = ITEM_CATEGORY_CONFIG[item.category]
     const statusConfig = ITEM_STATUS_CONFIG[item.status]
 
     return (
@@ -81,8 +83,9 @@ const HouseholdItemDetailPage = () => {
             <div className={DS.card}>
                 <div className="flex items-start gap-4">
                     {/* Category emoji — large */}
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0 bg-surface-muted">
-                        {catConfig.emoji}
+                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold flex-shrink-0 bg-surface-muted text-text-secondary"
+                        style={item.groupColor ? { boxShadow: `inset 0 0 0 3px ${item.groupColor}` } : undefined} aria-hidden>
+                        {item.name.charAt(0).toUpperCase()}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -124,7 +127,7 @@ const HouseholdItemDetailPage = () => {
             {/* Info grid */}
             <div className={`${DS.card} grid grid-cols-2 gap-4`}>
                 {[
-                    { label: t('household.category'), value: t(`itemCategories.${item.category}`) },
+                    { label: t('reviewEdit.group'), value: item.groupName ?? t('hh.groupNone') },
                     { label: t('household.price'), value: item.price ? formatVND(item.price) : '—' },
                     { label: t('household.quantity'), value: item.quantity ? `${item.quantity} ${item.unit ?? ''}`.trim() : '—' },
                     { label: t('household.purchaseDate'), value: item.purchaseDate ? formatDateVI(item.purchaseDate) : '—' },
@@ -208,14 +211,54 @@ const HouseholdItemDetailPage = () => {
                 </div>
             </div>
 
-            {/* Review CTA */}
-            <button
-                onClick={() => setReviewOpen(true)}
-                className="flex items-center gap-2 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors text-amber-700 text-sm font-medium"
-            >
-                <Star size={16} fill="#f59e0b" color="#f59e0b" />
-                {t('household.reviewThis')}
-            </button>
+            {/* Đánh giá của tôi — xem lại và sửa được */}
+            <div className={DS.card}>
+                <div className="flex items-center justify-between gap-3 mb-2">
+                    <h3 className={DS.heading3}>{t('reviewEdit.mineTitle')}</h3>
+                    {item.myReview && <StarRating value={item.myReview.rating} size={16} />}
+                </div>
+                {item.myReview ? (
+                    <div className="flex flex-col gap-1.5">
+                        <p className="text-sm text-text-primary whitespace-pre-wrap">
+                            {item.myReview.reviewText || <span className="text-text-muted">{t('reviewEdit.noNote')}</span>}
+                        </p>
+                        {item.myReview.wouldBuyAgain != null && (
+                            <p className="text-xs font-medium text-text-secondary">
+                                {item.myReview.wouldBuyAgain ? t('reviewEdit.buyAgainYes') : t('reviewEdit.buyAgainNo')}
+                            </p>
+                        )}
+                        <p className="text-xs text-text-muted">
+                            {t('reviewEdit.reviewedOn', { date: formatDateVI(item.myReview.reviewedAt) })}
+                            {item.myReview.updatedAt && ` · ${t('reviewEdit.editedOn', { date: formatDateVI(item.myReview.updatedAt) })}`}
+                        </p>
+                    </div>
+                ) : (
+                    <p className={DS.muted}>{t('reviewEdit.notYet')}</p>
+                )}
+                <Button variant="ghost" className="mt-3 border border-surface-border" leftIcon={<Star size={15} />} onClick={() => setReviewOpen(true)}>
+                    {item.myReview ? t('reviewEdit.edit') : t('household.reviewThis')}
+                </Button>
+            </div>
+
+            {familyReviews.length > 0 && (
+                <div className={DS.card}>
+                    <h3 className={`${DS.heading3} mb-3`}>{t('reviewEdit.familyTitle')}</h3>
+                    <ul className="flex flex-col divide-y divide-surface-border">
+                        {familyReviews.map(r => (
+                            <li key={r.id} className="py-2.5 first:pt-0 last:pb-0">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-sm font-semibold text-text-primary">{r.reviewerName ?? '—'}</span>
+                                    <StarRating value={r.rating} size={13} />
+                                </div>
+                                {r.reviewText && <p className="text-sm text-text-secondary mt-1 whitespace-pre-wrap">{r.reviewText}</p>}
+                                {r.wouldBuyAgain != null && (
+                                    <p className="text-xs text-text-muted mt-0.5">{r.wouldBuyAgain ? t('reviewEdit.buyAgainYes') : t('reviewEdit.buyAgainNo')}</p>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             {/* Delete */}
             <div className={`${DS.card} border-danger-200`}>

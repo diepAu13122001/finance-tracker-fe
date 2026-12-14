@@ -15,7 +15,7 @@ const ids = (r: { id: DashboardWidgetId }[]) => r.map(w => w.id)
 describe('resolveDashboardLayout', () => {
     it('Free chỉ thấy phần được dùng, không có ô khóa Plus/Premium', () => {
         const r = ids(resolveDashboardLayout({ order: DEFAULT_WIDGET_ORDER, hidden: [] }, planOf('FREE')))
-        expect(r).toEqual(['overview', 'quickLinks', 'periodAnalytics', 'recent'])
+        expect(r).toEqual(['overview', 'reminders', 'quickLinks', 'periodAnalytics', 'recent'])
     })
 
     it('Plus thấy AI, ví… nhưng không thấy Tủ đồ nhà (Premium)', () => {

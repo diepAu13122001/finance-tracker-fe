@@ -1,38 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { householdService } from "@/services/householdService";
 import type {
-  ItemCategory,
-  ItemStatus,
+  HouseholdGroupRequest,
   HouseholdItemRequest,
+  HouseholdQuery,
+  ItemStatus,
   ReviewRequest,
 } from "@/types/household";
 import { notify } from "@/lib/toast";
 import { getApiErrorMessage } from "@/utils/errorUtils";
-import { translate } from '@/i18n';
+import { translate } from "@/i18n";
 
 export const HOUSEHOLD_KEYS = {
   all: ["household"] as const,
-  list: (status?: ItemStatus, category?: ItemCategory) =>
-    ["household", "list", status, category] as const,
+  list: (query: HouseholdQuery) => ["household", "list", query] as const,
   detail: (id: string) => ["household", "detail", id] as const,
-  topRated: (category?: string) =>
-    ["household", "top-rated", category] as const,
+  reviews: (id: string) => ["household", "reviews", id] as const,
+  groups: ["household", "groups"] as const,
+  topRated: (category?: string) => ["household", "top-rated", category] as const,
   analytics: ["household", "analytics"] as const,
-  restockPrediction: (id: string) =>
-    ["household", "restock-prediction", id] as const,
+  restockPrediction: (id: string) => ["household", "restock-prediction", id] as const,
 };
 
-export const useHouseholdItems = (
-  page = 0,
-  size = 20,
-  status?: ItemStatus,
-  category?: ItemCategory,
-  enabled = true, // false khi chưa đủ gói → không gọi API (tránh 403)
-) =>
+/** Danh sách đồ dùng theo bộ lọc (dùng chung trong gia đình). enabled=false khi chưa đủ gói. */
+export const useHouseholdList = (query: HouseholdQuery, enabled = true) =>
   useQuery({
-    queryKey: HOUSEHOLD_KEYS.list(status, category),
-    queryFn: () => householdService.getAll(page, size, status, category),
-    staleTime: 2 * 60 * 1000,
+    queryKey: HOUSEHOLD_KEYS.list(query),
+    queryFn: () => householdService.search(query),
+    staleTime: 60 * 1000,
     enabled,
   });
 
@@ -40,6 +35,21 @@ export const useHouseholdItem = (id: string, enabled = true) =>
   useQuery({
     queryKey: HOUSEHOLD_KEYS.detail(id),
     queryFn: () => householdService.getById(id),
+    enabled: enabled && !!id,
+  });
+
+export const useHouseholdGroups = (enabled = true) =>
+  useQuery({
+    queryKey: HOUSEHOLD_KEYS.groups,
+    queryFn: householdService.getGroups,
+    staleTime: 5 * 60 * 1000,
+    enabled,
+  });
+
+export const useItemReviews = (id: string, enabled = true) =>
+  useQuery({
+    queryKey: HOUSEHOLD_KEYS.reviews(id),
+    queryFn: () => householdService.getReviews(id),
     enabled: enabled && !!id,
   });
 
@@ -55,66 +65,119 @@ export const useHouseholdAnalytics = () =>
   useQuery({
     queryKey: HOUSEHOLD_KEYS.analytics,
     queryFn: () => householdService.getAnalytics(),
-    staleTime: 5 * 60 * 1000, // cache 5 phút, đỡ gọi API liên tục
+    staleTime: 5 * 60 * 1000,
   });
 
-export const useCreateHouseholdItem = () => {
+const useInvalidateHousehold = () => {
   const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: HOUSEHOLD_KEYS.all });
+};
+
+export const useCreateHouseholdItem = () => {
+  const invalidate = useInvalidateHousehold();
   return useMutation({
     mutationFn: (req: HouseholdItemRequest) => householdService.create(req),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOUSEHOLD_KEYS.all });
-      notify.success(translate('notice.itemAdded'));
+      invalidate();
+      notify.success(translate("notice.itemAdded"));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
 };
 
 export const useUpdateHouseholdItem = () => {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateHousehold();
   return useMutation({
-    mutationFn: ({ id, req }: { id: string; req: HouseholdItemRequest }) =>
-      householdService.update(id, req),
+    mutationFn: ({ id, req }: { id: string; req: HouseholdItemRequest }) => householdService.update(id, req),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOUSEHOLD_KEYS.all });
-      notify.success(translate('ui.updated'));
+      invalidate();
+      notify.success(translate("ui.updated"));
     },
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
 };
 
 export const useUpdateItemStatus = () => {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateHousehold();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: ItemStatus }) =>
-      householdService.updateStatus(id, status),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOUSEHOLD_KEYS.all });
-    },
+    mutationFn: ({ id, status }: { id: string; status: ItemStatus }) => householdService.updateStatus(id, status),
+    onSuccess: () => invalidate(),
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
 };
 
 export const useDeleteHouseholdItem = () => {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateHousehold();
   return useMutation({
     mutationFn: (id: string) => householdService.delete(id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOUSEHOLD_KEYS.all });
-      notify.success(translate('ui.deleted'));
+      invalidate();
+      notify.success(translate("ui.deleted"));
     },
+    onError: (err) => notify.error(getApiErrorMessage(err)),
   });
 };
 
-export const useAddReview = () => {
-  const qc = useQueryClient();
+/** Thêm hoặc sửa đánh giá của tôi (mỗi người 1 đánh giá / món) */
+export const useSaveReview = () => {
+  const invalidate = useInvalidateHousehold();
   return useMutation({
-    mutationFn: ({ id, req }: { id: string; req: ReviewRequest }) =>
-      householdService.addReview(id, req),
+    mutationFn: ({ id, req }: { id: string; req: ReviewRequest }) => householdService.saveReview(id, req),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOUSEHOLD_KEYS.all });
-      notify.success(translate('notice.reviewThanks'));
+      invalidate();
+      notify.success(translate("notice.reviewThanks"));
     },
+    onError: (err) => notify.error(getApiErrorMessage(err)),
+  });
+};
+/** Tên cũ */
+export const useAddReview = useSaveReview;
+
+export const useDeleteReview = () => {
+  const invalidate = useInvalidateHousehold();
+  return useMutation({
+    mutationFn: (id: string) => householdService.deleteReview(id),
+    onSuccess: () => {
+      invalidate();
+      notify.success(translate("ui.deleted"));
+    },
+    onError: (err) => notify.error(getApiErrorMessage(err)),
+  });
+};
+
+// ── Nhóm ──
+export const useCreateGroup = () => {
+  const invalidate = useInvalidateHousehold();
+  return useMutation({
+    mutationFn: (req: HouseholdGroupRequest) => householdService.createGroup(req),
+    onSuccess: () => invalidate(),
+    onError: (err) => notify.error(getApiErrorMessage(err)),
+  });
+};
+
+export const useUpdateGroup = () => {
+  const invalidate = useInvalidateHousehold();
+  return useMutation({
+    mutationFn: ({ id, req }: { id: string; req: HouseholdGroupRequest }) => householdService.updateGroup(id, req),
+    onSuccess: () => invalidate(),
+    onError: (err) => notify.error(getApiErrorMessage(err)),
+  });
+};
+
+export const useDeleteGroup = () => {
+  const invalidate = useInvalidateHousehold();
+  return useMutation({
+    mutationFn: (id: string) => householdService.deleteGroup(id),
+    onSuccess: () => invalidate(),
+    onError: (err) => notify.error(getApiErrorMessage(err)),
+  });
+};
+
+export const useReorderGroups = () => {
+  const invalidate = useInvalidateHousehold();
+  return useMutation({
+    mutationFn: (ids: string[]) => householdService.reorderGroups(ids),
+    onSuccess: () => invalidate(),
     onError: (err) => notify.error(getApiErrorMessage(err)),
   });
 };

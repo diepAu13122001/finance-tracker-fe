@@ -33,7 +33,16 @@ const fileToBase64 = (file: File) =>
     reader.readAsDataURL(file);
   });
 
+export interface AiUsage {
+  period: string;
+  used: number;
+  limit: number;
+}
+
 export const aiService = {
+  /** Lượt AI đã dùng trong tháng (hạn mức theo gói) */
+  getUsage: async (): Promise<AiUsage> => (await api.get<AiUsage>("/api/ai/usage")).data,
+
   /**
    * Gửi text lên backend → backend gọi Gemini (key của hệ thống) → trả về parsed data.
    */

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, Languages, LogOut, Moon, Settings } from 'lucide-react'
+import { BellRing, ChevronDown, Languages, LogOut, Moon, Settings, Tag, Users } from 'lucide-react'
 import { DS } from '@/lib/design-system'
 import { usePlan } from '@/hooks/usePlan'
 import { useAuthStore } from '@/stores/authStore'
@@ -15,8 +15,8 @@ const PlanBadge = () => {
     const config = isFree
         ? { label: 'Free', className: `${DS.badge} bg-surface-border text-text-muted` }
         : isPremium
-            ? { label: '💎 Premium', className: `${DS.badge} ${DS.badgePremium}` }
-            : { label: '⭐ Plus', className: `${DS.badge} ${DS.badgePrimary}` }
+            ? { label: 'Premium', className: `${DS.badge} ${DS.badgePremium}` }
+            : { label: 'Plus', className: `${DS.badge} ${DS.badgePrimary}` }
     return <span className={config.className}>{config.label}</span>
 }
 
@@ -66,10 +66,11 @@ export const AccountMenu = () => {
         }
     }, [open])
 
-    const goSettings = () => {
+    const go = (path: string) => {
         setOpen(false)
-        navigate('/settings')
+        navigate(path)
     }
+    const goSettings = () => go('/settings')
 
     const handleLogout = () => {
         setOpen(false)
@@ -131,6 +132,22 @@ export const AccountMenu = () => {
                         <span className="flex-1">{t('scheme.dark')}</span>
                         <SchemeSwitch />
                     </div>
+
+                    <div className="my-1 h-px bg-surface-border" />
+
+                    {/* Trang mới — trên điện thoại không có trong thanh dưới nên đặt ở đây */}
+                    <button type="button" onClick={() => go('/reminders')} className={rowButton}>
+                        <BellRing size={18} aria-hidden="true" className="text-text-muted" />
+                        {t('nav2.reminders')}
+                    </button>
+                    <button type="button" onClick={() => go('/price-tracker')} className={rowButton}>
+                        <Tag size={18} aria-hidden="true" className="text-text-muted" />
+                        {t('nav2.priceTracker')}
+                    </button>
+                    <button type="button" onClick={() => go('/family')} className={rowButton}>
+                        <Users size={18} aria-hidden="true" className="text-text-muted" />
+                        {t('nav2.family')}
+                    </button>
 
                     <div className="my-1 h-px bg-surface-border" />
 

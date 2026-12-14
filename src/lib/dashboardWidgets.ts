@@ -9,6 +9,7 @@ export const DASHBOARD_WIDGETS = [
   { id: "quickEntry", requires: "PLUS", size: "full" },
   { id: "creditAlert", requires: "PLUS", size: "full" },
   { id: "overview", requires: "FREE", size: "full" },
+  { id: "reminders", requires: "FREE", size: "full" },
   { id: "household", requires: "PREMIUM", size: "full" },
   { id: "quickLinks", requires: "FREE", size: "full" },
   { id: "periodAnalytics", requires: "FREE", size: "full" },

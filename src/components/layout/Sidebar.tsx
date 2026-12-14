@@ -12,8 +12,11 @@ import {
     ShoppingBag,
     Settings,
     Tag,
+    ScanLine,
     type LucideIcon,
     Wallet,
+    BellRing,
+    Users,
 } from 'lucide-react'
 
 // ─── Nav item config ──────────────────────────────────────────────────────────
@@ -33,7 +36,10 @@ const NAV_ITEMS: NavItem[] = [
     { labelKey: 'nav.wallets', href: '/wallets', icon: Wallet },
     { labelKey: 'nav.goals', href: '/goals', icon: Target, requiredPlan: 'PLUS' },
     { labelKey: 'nav.ai', href: '/ai', icon: Bot, requiredPlan: 'PLUS' },
+    { labelKey: 'nav2.reminders', href: '/reminders', icon: BellRing },
     { labelKey: 'nav.household', href: '/household', icon: ShoppingBag, requiredPlan: 'PREMIUM' },
+    { labelKey: 'nav2.priceTracker', href: '/price-tracker', icon: ScanLine, requiredPlan: 'PREMIUM' },
+    { labelKey: 'nav2.family', href: '/family', icon: Users },
     { labelKey: 'nav.settings', href: '/settings', icon: Settings },
 
 ]

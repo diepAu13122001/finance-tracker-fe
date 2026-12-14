@@ -1,7 +1,10 @@
 // Từ điển gốc (tiếng Việt). Thêm khóa ở đây TRƯỚC, rồi thêm bản dịch vào en.ts.
 // Tham số: {name}. Không ghép câu bằng cách nối chuỗi trong component — để nguyên câu ở đây.
 
+import { viFeatures } from "./vi.features";
+
 export const vi = {
+  ...viFeatures,
   common: {
     add: "Thêm",
     retry: "Thử lại",
@@ -164,6 +167,7 @@ export const vi = {
     quickEntry: { label: "Nhập nhanh bằng AI", desc: "Gõ, nói hoặc chụp hóa đơn để thêm giao dịch" },
     creditAlert: { label: "Cảnh báo thẻ tín dụng", desc: "Hiện khi thẻ dùng quá 50% hạn mức" },
     overview: { label: "Tổng quan tháng", desc: "Còn lại, Quỹ tự do, Chi hôm nay" },
+    reminders: { label: "Nhắc việc", desc: "Khoản sắp đến hạn: tiền nhà, nợ, hóa đơn" },
     household: { label: "Tủ đồ nhà", desc: "Món sắp hết, sắp hết hạn" },
     quickLinks: { label: "Lối tắt", desc: "Chỉ hiện trên điện thoại" },
     periodAnalytics: { label: "Phân tích theo kỳ", desc: "Thu, chi, số dư theo tháng/quý/năm" },
@@ -313,12 +317,12 @@ export const vi = {
   planInfo: {
     title: "Gói hiện tại",
     plan: "Gói",
-    free: "🆓 Miễn phí",
+    free: "Miễn phí",
     status: "Trạng thái",
     active: "● Đang hoạt động",
     expires: "Hết hạn",
-    upgradePlus: "⭐ Nâng cấp Plus",
-    upgradePremium: "💎 Nâng cấp Premium",
+    upgradePlus: "Nâng cấp Plus",
+    upgradePremium: "Nâng cấp Premium",
   },
   txForm: {
     titleAdd: "Thêm giao dịch",
@@ -638,7 +642,7 @@ export const vi = {
     startFree: "Bắt đầu miễn phí",
     upgradeTo: "Nâng cấp lên {name}",
     unlimited: "Không giới hạn",
-    aiMsgs: "20 tin",
+    aiMsgs: "30 lượt",
     plans: {
       FREE: {
         desc: "Theo dõi chi tiêu cơ bản",
@@ -688,18 +692,18 @@ export const vi = {
   },
   upgrade: {
     plusTitle: "Tính năng này cần gói Plus",
-    plusDesc: "Nâng cấp miễn phí để mở khóa danh mục, mục tiêu tài chính, AI và nhiều hơn nữa.",
+    plusDesc: "Plus trọn đời 399.000đ: danh mục, ngân sách, mục tiêu, phân tích chi tiêu và AI nhập nhanh.",
     premiumTitle: "Tính năng này cần gói Premium",
-    premiumDesc: "Nâng cấp lên Premium để dùng theo dõi đồ dùng, AI không giới hạn và thông báo hết hạn.",
+    premiumDesc: "Premium trọn đời 799.000đ: đồ dùng gia đình, theo dõi giá, tài khoản gia đình 5 người và 300 lượt AI mỗi tháng.",
     short: "Nâng cấp",
     perYear: "/năm",
     perMonthApprox: "(~{amount}/tháng)",
-    premiumCta: "💎 Nâng cấp Premium",
-    plusCta: "⭐ Nâng cấp Plus miễn phí",
+    premiumCta: "Nâng cấp Premium",
+    plusCta: "Nâng cấp Plus",
     compare: "Xem so sánh các gói",
     needs: "Tính năng này cần gói",
     unlockPremium: "Nâng cấp để mở khóa tính năng cao cấp này",
-    unlockPlus: "Nâng cấp miễn phí để dùng tính năng này",
+    unlockPlus: "Nâng cấp Plus để dùng tính năng này",
     now: "Nâng cấp ngay",
   },
   payment: {

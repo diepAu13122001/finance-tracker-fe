@@ -2,24 +2,26 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { X, Sparkles } from 'lucide-react'
+import { X, Sparkles, Plus } from 'lucide-react'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
 import { DS } from '@/lib/design-system'
 import { animations } from '@/lib/animations'
-import { useCreateHouseholdItem, useUpdateHouseholdItem } from '@/hooks/useHousehold'
-import { ITEM_CATEGORY_CONFIG } from '@/types/household'
+import { useCreateGroup, useCreateHouseholdItem, useHouseholdGroups, useUpdateHouseholdItem } from '@/hooks/useHousehold'
+import { GROUP_COLORS } from '@/types/household'
+import { findGroupForCategory } from '@/utils/household'
 import type { HouseholdItemResponse, ItemCategory } from '@/types/household'
 import { getErrorMessage } from '@/utils/errorUtils'
 import { aiService } from '@/services/aiService'
 import { notify } from '@/lib/toast'
-import { useT, type Translate } from '@/i18n'
+import { useT, translateTo, type Translate } from '@/i18n'
 
 // Schema tạo theo ngôn ngữ hiện tại để câu báo lỗi đổi theo
 const makeSchema = (t: Translate) => z.object({
     name: z.string().min(1, t('ui.nameRequired')).max(200, t('itemForm.nameMax')),
     brand: z.string().optional(),
     category: z.enum(['SKINCARE', 'HOUSECARE', 'FOOD', 'CLOTHES', 'OTHER']),
+    groupId: z.string().optional(),
     price: z.string().optional(),
     purchaseDate: z.string().optional(),
     expiryDate: z.string().optional(),
@@ -36,9 +38,16 @@ interface AddItemModalProps {
     isOpen: boolean
     onClose: () => void
     editingItem: HouseholdItemResponse | null
+    /** Thêm mới vào sẵn một nhóm (bấm "Thêm vào nhóm") */
+    defaultGroupId?: string | null
 }
 
-export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps) => {
+const CATEGORY_KEYS: ItemCategory[] = ['SKINCARE', 'HOUSECARE', 'FOOD', 'CLOTHES', 'OTHER']
+// Tên loại theo cả hai ngôn ngữ — để khớp nhóm người dùng đặt tên tiếng Việt hay tiếng Anh
+const categoryLabels = (locale: 'vi' | 'en') =>
+    Object.fromEntries(CATEGORY_KEYS.map(c => [c, translateTo(locale, `itemCategories.${c}`)])) as Record<ItemCategory, string>
+
+export const AddItemModal = ({ isOpen, onClose, editingItem, defaultGroupId = null }: AddItemModalProps) => {
     const isEdit = editingItem !== null
     const [serverError, setServerError] = useState<string | null>(null)
     const [aiLoading, setAiLoading] = useState(false)
@@ -47,6 +56,10 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
 
     const createMutation = useCreateHouseholdItem()
     const updateMutation = useUpdateHouseholdItem()
+    const { data: groups = [] } = useHouseholdGroups(isOpen)
+    const createGroup = useCreateGroup()
+    const [newGroupOpen, setNewGroupOpen] = useState(false)
+    const [newGroupName, setNewGroupName] = useState('')
 
     const { register, handleSubmit, watch, setValue, reset, formState: { errors, isSubmitting } } =
         useForm<FormData>({
@@ -61,6 +74,7 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
                 name: editingItem.name,
                 brand: editingItem.brand ?? '',
                 category: editingItem.category,
+                groupId: editingItem.groupId ?? '',
                 price: editingItem.price?.toLocaleString('vi-VN') ?? '',
                 purchaseDate: editingItem.purchaseDate ?? '',
                 expiryDate: editingItem.expiryDate ?? '',
@@ -70,10 +84,21 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
                 notes: editingItem.notes ?? '',
             })
         } else {
-            reset({ category: 'OTHER', notifyBeforeDays: 7, linkToTransaction: false })
+            reset({ category: 'OTHER', groupId: defaultGroupId ?? '', notifyBeforeDays: 7, linkToTransaction: false })
         }
         setServerError(null)
-    }, [isOpen, editingItem, reset])
+        setNewGroupOpen(false)
+        setNewGroupName('')
+    }, [isOpen, editingItem, reset, defaultGroupId])
+
+    const handleCreateGroup = async () => {
+        const name = newGroupName.trim()
+        if (!name) return
+        const g = await createGroup.mutateAsync({ name, color: GROUP_COLORS[groups.length % GROUP_COLORS.length] })
+        setValue('groupId', g.id)
+        setNewGroupOpen(false)
+        setNewGroupName('')
+    }
 
     // AI auto-suggest category khi gõ tên sản phẩm
     const handleAISuggest = async () => {
@@ -88,13 +113,16 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
             const result = await aiService.classifyItem(name, brand)
 
             if (result.success && result.category) {
-                // Category từ AI đã đúng format ("SKINCARE", "FOOD"...) → set thẳng
-                setValue('category', result.category as ItemCategory)
-
-                const catLabel = t(`itemCategories.${result.category as ItemCategory}`)
-                notify.success(
-                    t('itemForm.aiResult', { category: `${catLabel}${result.subcategory ? ` (${result.subcategory})` : ''}` })
-                )
+                const category = result.category as ItemCategory
+                setValue('category', category)
+                // Có nhóm trùng tên loại AI đoán → tự chọn nhóm đó
+                const match = findGroupForCategory(category, groups, [categoryLabels('vi'), categoryLabels('en')])
+                if (match) {
+                    setValue('groupId', match.id)
+                    notify.success(t('groups.aiPicked', { name: match.name }))
+                } else {
+                    notify.success(t('groups.aiNoGroup', { category: t(`itemCategories.${category}`) }))
+                }
             } else {
                 notify.error(result.errorMessage ?? t('itemForm.aiFailed'))
             }
@@ -111,6 +139,7 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
             name: data.name.trim(),
             brand: data.brand || undefined,
             category: data.category,
+            groupId: data.groupId || null,
             price: data.price ? parseInt(data.price.replace(/\./g, '')) : undefined,
             purchaseDate: data.purchaseDate || undefined,
             expiryDate: data.expiryDate || undefined,
@@ -135,7 +164,7 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
 
     if (!isOpen) return null
 
-    const selectedCategory = watch('category')
+    const selectedGroup = watch('groupId')
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
@@ -177,24 +206,42 @@ export const AddItemModal = ({ isOpen, onClose, editingItem }: AddItemModalProps
                     <Input label={t('itemForm.brand')} placeholder={t('itemForm.brandPlaceholder')}
                         {...register('brand')} />
 
-                    {/* Category selector */}
+                    {/* Nhóm do người dùng tự đặt (thay cho loại cố định) */}
                     <div>
-                        <label className={DS.label}>{t('itemForm.category')}</label>
-                        <div className="grid grid-cols-5 gap-1.5 mt-2">
-                            {(Object.keys(ITEM_CATEGORY_CONFIG) as ItemCategory[]).map(cat => {
-                                const cfg = ITEM_CATEGORY_CONFIG[cat]
-                                const isSelected = selectedCategory === cat
+                        <span className={DS.label}>{t('groups.field')}</span>
+                        <div className="flex flex-wrap gap-1.5 mt-2" role="radiogroup" aria-label={t('groups.field')}>
+                            {[{ id: '', name: t('groups.none'), color: null as string | null }, ...groups.map(g => ({ id: g.id, name: g.name, color: g.color as string | null }))].map(g => {
+                                const selected = (selectedGroup ?? '') === g.id
                                 return (
-                                    <button key={cat} type="button"
-                                        onClick={() => setValue('category', cat)}
-                                        className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 text-xs font-medium transition-all
-                                            ${isSelected ? 'border-primary-400 bg-primary-50' : 'border-surface-border hover:border-primary-200'}`}>
-                                        <span className="text-lg">{cfg.emoji}</span>
-                                        <span className="text-center text-text-primary leading-tight">{t(`itemCategories.${cat}`)}</span>
+                                    <button key={g.id || 'none'} type="button" role="radio" aria-checked={selected}
+                                        onClick={() => setValue('groupId', g.id)}
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors
+                                            ${selected ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-surface-border text-text-secondary hover:bg-surface-muted'}`}>
+                                        {g.color && <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: g.color }} aria-hidden />}
+                                        {g.name}
                                     </button>
                                 )
                             })}
+                            {!newGroupOpen && (
+                                <button type="button" onClick={() => setNewGroupOpen(true)}
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-dashed border-surface-border text-xs text-text-muted hover:text-primary-600">
+                                    <Plus size={12} /> {t('groups.newGroup')}
+                                </button>
+                            )}
                         </div>
+                        {newGroupOpen && (
+                            <div className="flex gap-2 mt-2">
+                                <input value={newGroupName} maxLength={60} autoFocus
+                                    onChange={e => setNewGroupName(e.target.value)}
+                                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleCreateGroup() } }}
+                                    placeholder={t('groups.namePh')} aria-label={t('groups.name')}
+                                    className={`${DS.inputBase} min-w-0`} />
+                                <Button type="button" size="sm" loading={createGroup.isPending}
+                                    disabled={!newGroupName.trim()} onClick={handleCreateGroup} className="shrink-0">
+                                    {t('groups.createAndPick')}
+                                </Button>
+                            </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">

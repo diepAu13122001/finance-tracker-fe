@@ -8,6 +8,7 @@ import { AddTransactionModal } from '@/components/transactions/AddTransactionMod
 import { CreditAlertBanner } from '@/components/dashboard/CreditAlertBanner'
 import { BentoOverview } from '@/components/dashboard/BentoOverview'
 import { HouseholdTile } from '@/components/dashboard/HouseholdTile'
+import { RemindersTile } from '@/components/dashboard/RemindersTile'
 import { AIQuickEntry } from '@/components/dashboard/AIQuickEntry'
 import { WalletSummaryWidget } from '@/components/dashboard/WalletSummaryWidget'
 import { TopSpendingWidget } from '@/components/dashboard/TopSpendingWidget'
@@ -54,6 +55,7 @@ const Dashboard = () => {
         quickEntry: () => <AIQuickEntry onParsed={handleParsed} />,
         creditAlert: () => <CreditAlertBanner />,
         overview: () => <BentoOverview />,
+        reminders: () => <RemindersTile />,
         household: () => <HouseholdTile />,
         quickLinks: () => (
             <nav aria-label={t('dashboard.quickLinks')} className="grid grid-cols-3 gap-2">

@@ -12,6 +12,9 @@ import { usePlan } from '@/hooks/usePlan'
 import { api } from '@/lib/api'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import { useProfile } from '@/hooks/useProfile'
+import { aiService } from '@/services/aiService'
+import { BrowserNotificationToggle } from '@/components/notifications/BrowserNotificationToggle'
 import { User, Lock, CreditCard, Palette } from 'lucide-react'
 import { ThemePicker } from '@/components/shared/ThemePicker'
 import { SchemeSwitch } from '@/components/shared/SchemeSwitch'
@@ -58,10 +61,8 @@ const SettingsPage = () => {
     const profileSchema = useMemo(() => makeProfileSchema(t), [t])
     const passwordSchema = useMemo(() => makePasswordSchema(t), [t])
 
-    const { data: profile } = useQuery({
-        queryKey: ['user', 'profile'],
-        queryFn: async () => (await api.get('/api/users/me')).data,
-    })
+    const { data: profile } = useProfile()
+    const { data: aiUsage } = useQuery({ queryKey: ['ai-usage'], queryFn: aiService.getUsage, staleTime: 60 * 1000 })
 
     const profileForm = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
@@ -220,27 +221,39 @@ const SettingsPage = () => {
                         <div className="flex items-center justify-between py-3 border-b border-surface-border">
                             <span className={DS.label}>{t('planInfo.plan')}</span>
                             <span className={`font-semibold ${isPremium ? 'text-amber-600' : 'text-text-primary'}`}>
-                                {isPremium ? '💎 Premium' : isFree ? t('planInfo.free') : '⭐ Plus'}
+                                {isPremium ? 'Premium' : isFree ? t('planInfo.free') : 'Plus'}
+                                {profile?.planSource === 'FAMILY' && <span className="text-text-muted font-normal"> · {t('family.planFromFamily')}</span>}
+                                {profile?.lifetime && profile?.planSource !== 'FAMILY' && <span className="text-text-muted font-normal"> · {t('plan2.lifetime')}</span>}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between py-3 border-b border-surface-border">
+                            <span className={DS.label}>AI</span>
+                            <span className={DS.body}>
+                                {aiUsage ? (aiUsage.limit > 0 ? t('plan2.aiUsage', { used: aiUsage.used, limit: aiUsage.limit }) : t('plan2.aiNone')) : '—'}
                             </span>
                         </div>
                         <div className="flex items-center justify-between py-3 border-b border-surface-border">
                             <span className={DS.label}>{t('planInfo.status')}</span>
                             <span className="text-success-600 font-medium text-sm">{t('planInfo.active')}</span>
                         </div>
-                        {profile?.expiresAt && (
+                        {profile?.expiresAt && !profile?.lifetime && (
                             <div className="flex items-center justify-between py-3 border-b border-surface-border">
                                 <span className={DS.label}>{t('planInfo.expires')}</span>
                                 <span className={DS.body}>{formatDateVI(profile.expiresAt)}</span>
                             </div>
                         )}
                         {!isPremium && (
-                            <div className="mt-4">
+                            <div className="mt-4 flex flex-wrap gap-2">
                                 <Button variant="premium" onClick={() => navigate('/pricing')}>
                                     {isFree ? t('planInfo.upgradePlus') : t('planInfo.upgradePremium')}
+                                </Button>
+                                <Button variant="ghost" className="border border-surface-border" onClick={() => navigate('/family')}>
+                                    {t('family.join')}
                                 </Button>
                             </div>
                         )}
                     </div>
+                    <div className={DS.card}><BrowserNotificationToggle /></div>
                 </div>
             )}
 

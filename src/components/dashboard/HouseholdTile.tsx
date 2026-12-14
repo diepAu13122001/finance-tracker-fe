@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Package } from 'lucide-react'
-import { useHouseholdItems } from '@/hooks/useHousehold'
+import { useHouseholdList } from '@/hooks/useHousehold'
 import { usePlan } from '@/hooks/usePlan'
 import { useT } from '@/i18n'
 
@@ -9,7 +9,7 @@ export const HouseholdTile = () => {
     const navigate = useNavigate()
     const t = useT()
     const canUse = usePlan().hasLevel('PREMIUM')
-    const { data } = useHouseholdItems(0, 50, undefined, undefined, canUse)
+    const { data } = useHouseholdList({ sort: 'SMART' }, canUse)
 
     if (!canUse) return null
 

@@ -26,6 +26,10 @@ const PaymentCancelPage = lazy(() => import('@/pages/PaymentCancelPage'))
 const PaymentSimulatePage = lazy(() => import('@/pages/PaymentSimulatePage'))
 const HouseholdPage = lazy(() => import('@/pages/HouseholdPage'))
 const HouseholdItemDetailPage = lazy(() => import('@/pages/HouseholdItemDetailPage'))
+const RemindersPage = lazy(() => import('@/pages/RemindersPage'))
+const PriceTrackerPage = lazy(() => import('@/pages/PriceTrackerPage'))
+const FamilyPage = lazy(() => import('@/pages/FamilyPage'))
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'))
 
 const PlaceholderPage = ({ title }: { title: string }) => (
   <div className="p-8">
@@ -129,6 +133,10 @@ function App() {
               <Route path="/ai" element={<PlaceholderPage title="🤖 AI Assistant" />} />
               <Route path="/household" element={<HouseholdPage />} />
               <Route path="/household/:id" element={<HouseholdItemDetailPage />} />
+              <Route path="/reminders" element={<RemindersPage />} />
+              <Route path="/price-tracker" element={<PriceTrackerPage />} />
+              <Route path="/family" element={<FamilyPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/settings" element={<SettingPsage />} />
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
               <Route path="/payment/cancel" element={<PaymentCancelPage />} />

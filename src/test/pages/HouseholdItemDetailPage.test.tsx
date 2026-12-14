@@ -31,6 +31,7 @@ vi.mock('@/hooks/useHousehold', () => ({
     useUpdateItemStatus: () => ({ mutateAsync, isPending: false }),
     useDeleteHouseholdItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useRestockPrediction: () => ({ data: undefined }),
+    useItemReviews: () => ({ data: [] }),
 }))
 
 // Thay hai hộp thật bằng bản giả để chỉ kiểm tra trang có mở/đóng chúng không
