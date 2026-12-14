@@ -153,6 +153,12 @@ const goalView = (g: MockGoal) => {
 };
 const sortedGoals = () => [...goals].sort((a, b) => a.sortOrder - b.sortOrder).map(goalView);
 
+// Tài khoản mạng xã hội đã liên kết (mock)
+const mockIdentities: { provider: string; email: string | null; linkedAt: string }[] = [
+  { provider: "google", email: "demo@example.com", linkedAt: "2026-11-02T09:00:00" },
+];
+const linkedView = () => ({ hasPassword: true, availableProviders: ["google", "apple", "facebook"], identities: mockIdentities });
+
 type Handler = (ctx: { params: Record<string, unknown>; body: Record<string, unknown>; match: RegExpMatchArray }) => unknown;
 
 const routes: [string, RegExp, Handler][] = [
@@ -177,7 +183,23 @@ const routes: [string, RegExp, Handler][] = [
     localStorage.removeItem(`mock-order-${match[1]}`);
     return null;
   }],
-  ["get", /^\/api\/users\/me$/, () => ({ email: "demo@example.com", firstName: "Minh", lastName: "Nguyễn", monthStartDay: 1, planId: currentPlan(), ownPlanId: currentPlan(), planSource: "OWN", lifetime: currentPlan() !== "FREE", planStatus: "ACTIVE", expiresAt: null })],
+  ["get", /^\/api\/users\/me$/, () => ({ email: "demo@example.com", firstName: "Minh", lastName: "Nguyễn", monthStartDay: 1, planId: currentPlan(), ownPlanId: currentPlan(), planSource: "OWN", lifetime: currentPlan() !== "FREE", planStatus: "ACTIVE", expiresAt: null, hasPassword: true })],
+  // Đăng nhập mạng xã hội giả lập: nút đi thẳng tới /auth/callback#ticket=mock-<provider>
+  ["get", /^\/api\/auth\/oauth\/providers$/, () => ["google", "apple", "facebook"]],
+  ["post", /^\/api\/auth\/oauth\/exchange$/, ({ body }) => {
+    const provider = String(body.ticket ?? "").replace(/^mock-/, "") || "google";
+    localStorage.setItem("mock-plan", "PREMIUM");
+    if (!mockIdentities.some((i) => i.provider === provider)) {
+      mockIdentities.push({ provider, email: "demo@example.com", linkedAt: new Date().toISOString() });
+    }
+    return { token: fakeJwt(), refreshToken: "mock-refresh", email: "demo@example.com", firstName: "Minh", planId: "PREMIUM", message: "ok" };
+  }],
+  ["get", /^\/api\/users\/me\/identities$/, () => linkedView()],
+  ["delete", /^\/api\/users\/me\/identities\/(\w+)$/, ({ match }) => {
+    const i = mockIdentities.findIndex((x) => x.provider === match[1]);
+    if (i >= 0) mockIdentities.splice(i, 1);
+    return linkedView();
+  }],
   ["post", /^\/api\/ai\/parse-transaction$/, ({ body }) => mockParse(String(body.text ?? ""))],
   ["post", /^\/api\/ai\/parse-receipt$/, () => ({ success: true, type: "EXPENSE", amount: 254000, note: "Siêu thị (đọc từ hóa đơn)", suggestedCategory: "Đồ dùng gia đình", rawText: "" })],
   ["put", /^\/api\/users\/me$/, ({ body }) => ({ ...body })],
@@ -227,14 +249,6 @@ const routes: [string, RegExp, Handler][] = [
     return null;
   }],
 
-  ["get", /^\/api\/household\/analytics\/summary$/, () => ({
-    currentMonthTotal: 1_720_000, previousMonthTotal: 1_480_000, percentageChange: 16.2,
-    breakdown: [
-      { month: iso(today).slice(0, 7), category: "FOOD", totalSpent: 1_050_000, itemCount: 6 },
-      { month: iso(today).slice(0, 7), category: "HOUSECARE", totalSpent: 420_000, itemCount: 3 },
-      { month: iso(today).slice(0, 7), category: "SKINCARE", totalSpent: 250_000, itemCount: 1 },
-    ],
-  })],
   ["get", /^\/api\/ai\/restock-prediction\/([\w-]+)$/, ({ match }) => ({
     itemId: match[1], itemName: byId(household, match[1])?.name ?? "", predictedRunOutDate: daysAhead(5),
     estimatedDaysLeft: 5, explanation: "Dựa trên 3 lần mua gần nhất, trung bình 18 ngày dùng hết.", hasEnoughData: true,

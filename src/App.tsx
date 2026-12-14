@@ -13,6 +13,7 @@ import { refreshSession } from '@/lib/api'
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'))
+const OAuthCallbackPage = lazy(() => import('@/pages/OAuthCallbackPage'))
 const PricingPage = lazy(() => import('@/pages/PricingPage'))
 const DevKit = lazy(() => import('@/pages/DevKit'))
 const ExpensesPage = lazy(() => import('@/pages/ExpensesPage'))
@@ -119,6 +120,7 @@ function App() {
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/auth/callback" element={<OAuthCallbackPage />} />
           <Route path="/pricing" element={<PricingPage />} />
 
           {/* Private routes — bọc trong AppLayout */}

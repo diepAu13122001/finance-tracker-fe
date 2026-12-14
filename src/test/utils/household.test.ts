@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { findGroupForCategory, groupHouseholdItems, normalizeName } from '@/utils/household'
+import { buildGroupSpendingChart, findGroupForCategory, formatMonthLabel, groupHouseholdItems, normalizeName } from '@/utils/household'
 import type { HouseholdGroup, HouseholdItemResponse, ItemCategory } from '@/types/household'
 
 const item = (id: string, groupId: string | null, extra: Partial<HouseholdItemResponse> = {}): HouseholdItemResponse => ({
@@ -56,3 +56,36 @@ describe('normalizeName', () => {
         expect(normalizeName('  Đồ Dùng ')).toBe('do dung')
     })
 })
+
+describe("buildGroupSpendingChart", () => {
+  const labels = { noGroup: "Chưa phân nhóm", other: "Nhóm khác" };
+  const row = (month: string, groupId: string | null, totalSpent: number) => ({
+    month, groupId, groupName: groupId ? `Nhóm ${groupId}` : null, groupColor: groupId ? "#3b82f6" : null, totalSpent, itemCount: 1,
+  });
+
+  it("gom theo tháng, mỗi nhóm một khóa, nhóm chi nhiều nhất đứng đầu", () => {
+    const { rows, series } = buildGroupSpendingChart([
+      row("2026-12", "a", 100), row("2026-11", "b", 500), row("2026-12", null, 50), row("2026-11", "a", 30),
+    ], labels);
+    expect(series.map((s) => s.key)).toEqual(["b", "a", "__none"]);
+    expect(series.find((s) => s.key === "__none")?.name).toBe("Chưa phân nhóm");
+    expect(rows).toEqual([
+      { month: "2026-11", b: 500, a: 30 },
+      { month: "2026-12", a: 100, __none: 50 },
+    ]);
+  });
+
+  it("quá nhiều nhóm thì gộp phần ít vào Nhóm khác", () => {
+    const data = ["a", "b", "c", "d"].map((g, i) => row("2026-12", g, (4 - i) * 100));
+    const { rows, series } = buildGroupSpendingChart(data, labels, 3);
+    expect(series.map((s) => s.key)).toEqual(["a", "b", "__other"]);
+    expect(series[2]).toMatchObject({ name: "Nhóm khác", total: 300 });
+    expect(rows[0]).toEqual({ month: "2026-12", a: 400, b: 300, __other: 300 });
+  });
+});
+
+describe("formatMonthLabel", () => {
+  it("đổi YYYY-MM thành M/YYYY", () => {
+    expect(formatMonthLabel("2026-03")).toBe("3/2026");
+  });
+});

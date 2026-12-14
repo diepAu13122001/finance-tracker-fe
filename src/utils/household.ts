@@ -1,4 +1,4 @@
-import type { HouseholdGroup, HouseholdItemResponse, ItemCategory } from "@/types/household";
+import type { HouseholdAnalyticsItem, HouseholdGroup, HouseholdItemResponse, ItemCategory } from "@/types/household";
 
 export interface HouseholdSection {
   /** id nhóm, hoặc null = chưa phân nhóm */
@@ -71,4 +71,71 @@ export const findGroupForCategory = (
 ): HouseholdGroup | null => {
   const names = new Set(labelsByLocale.map((labels) => normalizeName(labels[category])));
   return groups.find((g) => names.has(normalizeName(g.name))) ?? null;
+};
+
+export interface GroupSeries {
+  /** khóa trong mỗi dòng dữ liệu biểu đồ */
+  key: string;
+  name: string;
+  color: string;
+  total: number;
+}
+
+export interface GroupSpendingChart {
+  /** mỗi tháng một dòng: { month: "2026-12", [key nhóm]: số tiền } */
+  rows: Array<Record<string, number | string>>;
+  /** các lớp của cột chồng, nhóm chi nhiều nhất ở dưới cùng */
+  series: GroupSeries[];
+}
+
+const NO_GROUP_KEY = "__none";
+const OTHER_KEY = "__other";
+const NEUTRAL = "#94a3b8";
+
+/**
+ * Đổi dữ liệu phẳng (tháng, nhóm, tiền) của backend thành dạng cho biểu đồ cột chồng.
+ * Giữ tối đa maxSeries nhóm chi nhiều nhất; các nhóm còn lại gộp vào "Khác" để biểu đồ dễ đọc.
+ */
+export const buildGroupSpendingChart = (
+  breakdown: HouseholdAnalyticsItem[],
+  labels: { noGroup: string; other: string },
+  maxSeries = 6,
+): GroupSpendingChart => {
+  const totals = new Map<string, GroupSeries>();
+  for (const row of breakdown) {
+    const key = row.groupId ?? NO_GROUP_KEY;
+    const s = totals.get(key) ?? {
+      key,
+      name: row.groupId ? row.groupName ?? labels.noGroup : labels.noGroup,
+      color: row.groupId ? row.groupColor ?? NEUTRAL : NEUTRAL,
+      total: 0,
+    };
+    s.total += row.totalSpent;
+    totals.set(key, s);
+  }
+
+  const ranked = [...totals.values()].sort((a, b) => b.total - a.total);
+  const kept = ranked.length > maxSeries ? ranked.slice(0, maxSeries - 1) : ranked;
+  const keptKeys = new Set(kept.map((s) => s.key));
+  const rest = ranked.filter((s) => !keptKeys.has(s.key));
+  const series = rest.length > 0
+    ? [...kept, { key: OTHER_KEY, name: labels.other, color: NEUTRAL, total: rest.reduce((a, s) => a + s.total, 0) }]
+    : kept;
+
+  const byMonth = new Map<string, Record<string, number | string>>();
+  for (const row of breakdown) {
+    const key = row.groupId ?? NO_GROUP_KEY;
+    const target = keptKeys.has(key) ? key : OTHER_KEY;
+    const r = byMonth.get(row.month) ?? { month: row.month };
+    r[target] = Number(r[target] ?? 0) + row.totalSpent;
+    byMonth.set(row.month, r);
+  }
+  const rows = [...byMonth.values()].sort((a, b) => String(a.month).localeCompare(String(b.month)));
+  return { rows, series };
+};
+
+/** "2026-12" → "12/2026" */
+export const formatMonthLabel = (month: string) => {
+  const [y, m] = month.split("-");
+  return y && m ? `${Number(m)}/${y}` : month;
 };

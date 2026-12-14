@@ -6,6 +6,7 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { DS } from '@/lib/design-system'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
+import { LinkedAccountsCard } from '@/components/settings/LinkedAccountsCard'
 import { PasswordInput } from '@/components/shared/PasswordInput'  // 👈 THÊM
 import { useAuthStore } from '@/stores/authStore'
 import { usePlan } from '@/hooks/usePlan'
@@ -36,8 +37,9 @@ const makeProfileSchema = (t: Translate) => z.object({
         .max(28, t('profile.range')),
 })
 
-const makePasswordSchema = (t: Translate) => z.object({
-    currentPassword: z.string().min(1, t('passwordForm.currentRequired')),
+// requireCurrent = false: tài khoản tạo bằng mạng xã hội, đặt mật khẩu lần đầu không cần mật khẩu cũ
+const makePasswordSchema = (t: Translate, requireCurrent = true) => z.object({
+    currentPassword: requireCurrent ? z.string().min(1, t('passwordForm.currentRequired')) : z.string().optional(),
     newPassword: z.string().min(8, t('passwordForm.newMin')),
     confirmPassword: z.string().min(1, t('passwordForm.confirmRequired')),
 }).refine(
@@ -59,9 +61,10 @@ const SettingsPage = () => {
     const { isPremium, isFree } = usePlan()
     const t = useT()
     const profileSchema = useMemo(() => makeProfileSchema(t), [t])
-    const passwordSchema = useMemo(() => makePasswordSchema(t), [t])
-
     const { data: profile } = useProfile()
+    // Chỉ khi backend nói rõ chưa có mật khẩu mới bỏ ô mật khẩu hiện tại
+    const settingFirstPassword = profile?.hasPassword === false
+    const passwordSchema = useMemo(() => makePasswordSchema(t, !settingFirstPassword), [t, settingFirstPassword])
     const { data: aiUsage } = useQuery({ queryKey: ['ai-usage'], queryFn: aiService.getUsage, staleTime: 60 * 1000 })
 
     const profileForm = useForm<ProfileForm>({
@@ -89,10 +92,14 @@ const SettingsPage = () => {
 
     const changePasswordMutation = useMutation({
         mutationFn: (data: PasswordForm) => api.put('/api/users/me/password', {
-            currentPassword: data.currentPassword,
+            currentPassword: settingFirstPassword ? undefined : data.currentPassword,
             newPassword: data.newPassword,
         }),
-        onSuccess: () => { passwordForm.reset(); notify.success(TOAST_MESSAGES.auth.passwordChanged) },
+        onSuccess: () => {
+            passwordForm.reset()
+            notify.success(TOAST_MESSAGES.auth.passwordChanged)
+            queryClient.invalidateQueries({ queryKey: ['user'] })
+        },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onError: (err: any) => notify.error(err.response?.data?.message ?? t('passwordForm.failed')),
     })
@@ -176,8 +183,12 @@ const SettingsPage = () => {
 
             {/* ── Tab: Password ── */}
             {activeTab === 'password' && (
+                <>
                 <div className={DS.card}>
-                    <h2 className={`${DS.heading2} mb-5`}>{t('passwordForm.title')}</h2>
+                    <h2 className={`${DS.heading2} ${settingFirstPassword ? 'mb-1' : 'mb-5'}`}>
+                        {settingFirstPassword ? t('oauth.setPasswordTitle') : t('passwordForm.title')}
+                    </h2>
+                    {settingFirstPassword && <p className={`${DS.muted} mb-5`}>{t('oauth.setPasswordDesc')}</p>}
                     <form
                         onSubmit={passwordForm.handleSubmit(d => changePasswordMutation.mutate(d))}
                         className="flex flex-col gap-4" noValidate
@@ -187,12 +198,14 @@ const SettingsPage = () => {
                          * → User có thể kiểm tra từng ô trước khi submit
                          * → Đặc biệt hữu ích cho ô "Mật khẩu mới" và "Xác nhận"
                          */}
-                        <PasswordInput
-                            label={t('passwordForm.current')}
-                            placeholder="••••••••"
-                            error={passwordForm.formState.errors.currentPassword?.message}
-                            {...passwordForm.register('currentPassword')}
-                        />
+                        {!settingFirstPassword && (
+                            <PasswordInput
+                                label={t('passwordForm.current')}
+                                placeholder="••••••••"
+                                error={passwordForm.formState.errors.currentPassword?.message}
+                                {...passwordForm.register('currentPassword')}
+                            />
+                        )}
                         <PasswordInput
                             label={t('passwordForm.new')}
                             placeholder="••••••••"
@@ -207,10 +220,12 @@ const SettingsPage = () => {
                             {...passwordForm.register('confirmPassword')}
                         />
                         <Button type="submit" loading={changePasswordMutation.isPending} className="w-fit">
-                            {t('passwordForm.submit')}
+                            {settingFirstPassword ? t('oauth.setPasswordSubmit') : t('passwordForm.submit')}
                         </Button>
                     </form>
                 </div>
+                <LinkedAccountsCard />
+                </>
             )}
 
             {/* ── Tab: Subscription ── */}

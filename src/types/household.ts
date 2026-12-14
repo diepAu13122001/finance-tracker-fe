@@ -103,7 +103,10 @@ export const GROUP_COLORS = ["#22c55e", "#3b82f6", "#ec4899", "#f59e0b", "#8b5cf
 
 export interface HouseholdAnalyticsItem {
   month: string; // "YYYY-MM" — khớp với field month của BE
-  category: ItemCategory;
+  /** null = món chưa phân nhóm */
+  groupId: string | null;
+  groupName: string | null;
+  groupColor: string | null;
   totalSpent: number;
   itemCount: number;
 }

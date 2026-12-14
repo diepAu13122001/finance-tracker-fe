@@ -110,8 +110,6 @@ export const en: Messages = {
       login: "Log in",
       social: "or sign up quickly with",
     },
-    socialContinue: "Continue with {name}",
-    socialComingSoon: "Sign in with {name} is coming soon",
   },
   dashboard: {
     hello: "Hi, {name}",
@@ -803,7 +801,6 @@ export const en: Messages = {
     vsLastMonth: "{pct}% vs last month",
     monthSpent: "This month you spent {amount} on household items ({change})",
     chartTitle: "Monthly household spending",
-    chartDesc: "Split into skincare, home care, food, clothes and other",
   },
   review: {
     title: "Review product",

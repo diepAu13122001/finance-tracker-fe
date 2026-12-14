@@ -109,8 +109,6 @@ export const vi = {
       login: "Đăng nhập",
       social: "hoặc đăng ký nhanh với",
     },
-    socialContinue: "Tiếp tục với {name}",
-    socialComingSoon: "Đăng nhập với {name} sắp ra mắt",
   },
   dashboard: {
     hello: "Xin chào, {name}",
@@ -802,7 +800,6 @@ export const vi = {
     vsLastMonth: "{pct}% so với tháng trước",
     monthSpent: "Tháng này bạn đã mua đồ dùng {amount} ({change})",
     chartTitle: "Chi tiêu đồ dùng theo tháng",
-    chartDesc: "Tách theo chăm sóc da, nhà cửa, thực phẩm, quần áo và khác",
   },
   review: {
     title: "Đánh giá sản phẩm",

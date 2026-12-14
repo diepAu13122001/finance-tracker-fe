@@ -191,6 +191,37 @@ export const createFeatureRoutes = (deps: {
 
   return [
     // ── Household (đặt trước route /api/household/:id) ──
+    ["get", /^\/api\/household\/analytics\/summary$/, () => {
+      // Món thật của tháng này + số mẫu cố định cho 6 tháng để biểu đồ có hình dạng
+      const monthKey = (offset: number) => {
+        const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      };
+      const sample: Record<string, number[]> = {
+        "g-fridge": [320_000, 380_000, 420_000, 350_000, 460_000, 400_000],
+        "g-kitchen": [410_000, 520_000, 610_000, 480_000, 700_000, 560_000],
+        "g-bath": [165_000, 260_000, 0, 310_000, 240_000, 455_000],
+        none: [0, 90_000, 150_000, 0, 120_000, 60_000],
+      };
+      type Row = { month: string; groupId: string | null; groupName: string | null; groupColor: string | null; totalSpent: number; itemCount: number };
+      const rows = new Map<string, Row>();
+      const add = (month: string, groupId: string | null, amount: number, count: number) => {
+        if (amount <= 0) return;
+        const g = groups.find((x) => x.id === groupId);
+        const key = `${month}|${g ? g.id : "none"}`;
+        const r = rows.get(key) ?? { month, groupId: g?.id ?? null, groupName: g?.name ?? null, groupColor: g?.color ?? null, totalSpent: 0, itemCount: 0 };
+        r.totalSpent += amount; r.itemCount += count;
+        rows.set(key, r);
+      };
+      const current = monthKey(0);
+      household.filter((h) => h.price && h.purchaseDate?.startsWith(current)).forEach((h) => add(current, h.groupId ?? null, Number(h.price), 1));
+      Object.entries(sample).forEach(([gid, amounts]) =>
+        amounts.forEach((amount, offset) => add(monthKey(offset), gid === "none" ? null : gid, amount, 2)));
+      const breakdown = [...rows.values()].sort((a, b) => a.month.localeCompare(b.month));
+      const sumOf = (m: string) => breakdown.filter((r) => r.month === m).reduce((a, r) => a + r.totalSpent, 0);
+      const cur = sumOf(current), prev = sumOf(monthKey(1));
+      return { currentMonthTotal: cur, previousMonthTotal: prev, percentageChange: prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : null, breakdown };
+    }],
     ["get", /^\/api\/household\/groups$/, () => groupList()],
     ["post", /^\/api\/household\/groups$/, ({ body }) => {
       const g = { id: uid("g"), name: String(body.name), color: String(body.color ?? "#6b7280"), sortOrder: groups.length, itemCount: 0 };
