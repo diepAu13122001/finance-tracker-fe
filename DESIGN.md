@@ -121,6 +121,11 @@ Kết quả AI chỉ **điền sẵn** form Thêm giao dịch (`prefill`), ngư�
 - File: WebP nền trong suốt, 512×512, ≤ 40KB, tên theo **mục đích** (`empty-transactions.webp`, `error-404.webp`, `goal-reached.webp`),
   không theo số thứ tự trong bảng; `alt=""` khi chỉ để trang trí.
 
+## Bôi đen & sao chép
+
+Nội dung app không cho bôi đen/sao chép (`src/index.css`); ô nhập liệu vẫn bình thường.
+Mã cần sao chép (mã mời, mã đơn hàng) dùng class `select-all` hoặc `select-text`.
+
 ## Xung đột class Tailwind
 
 Tailwind **không** ưu tiên class viết sau trong `className`. Vì vậy:

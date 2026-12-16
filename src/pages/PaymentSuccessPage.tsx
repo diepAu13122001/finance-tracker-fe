@@ -24,7 +24,7 @@ const PaymentSuccessPage = () => {
                 <CheckCircle2 size={64} className="text-success-500" />
                 <h1 className={DS.heading1}>{t('payment.successTitle')}</h1>
                 <p className={DS.muted}>
-                    {t('payment.orderCode')} <strong>{searchParams.get('orderCode')}</strong>
+                    {t('payment.orderCode')} <strong className="select-all">{searchParams.get('orderCode')}</strong>
                 </p>
                 <p className={DS.body}>
                     {t('payment.successBody')}

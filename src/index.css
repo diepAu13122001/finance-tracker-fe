@@ -39,3 +39,21 @@
     opacity: 0;
   }
 }
+
+/* Không cho bôi đen / sao chép nội dung app (kể cả Ctrl+A, nhấn giữ trên điện thoại).
+   Ô nhập liệu vẫn bôi đen, sao chép, dán bình thường.
+   Chỗ cần sao chép (mã mời, mã đơn hàng) thêm class select-all hoặc select-text. */
+@layer base {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}

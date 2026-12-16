@@ -15,7 +15,7 @@ const PaymentCancelPage = () => {
                 <XCircle size={64} className="text-danger-500" />
                 <h1 className={DS.heading1}>{t('payment.cancelTitle')}</h1>
                 <p className={DS.muted}>
-                    {t('payment.orderCode')} <strong>{searchParams.get('orderCode')}</strong>
+                    {t('payment.orderCode')} <strong className="select-all">{searchParams.get('orderCode')}</strong>
                 </p>
                 <p className={DS.body}>
                     {t('payment.cancelBody')}
